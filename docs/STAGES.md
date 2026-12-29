@@ -10,3 +10,20 @@ What was implemented at each stage, what works, and what is incomplete.
   the Disbursements Handbook April 2026 (file dated July 2026), and the Legal Aid Services Rules
   are consolidated to March 31, 2025.
 - **Incomplete:** no user-facing features yet.
+
+## Stage 2: Visual foundation
+
+- **Implemented:** colour, type and spacing tokens; self-hosted Public Sans and Source Serif 4;
+  buttons, form fields, notices, inline confirmation, flag markers and fill-in blanks; the shared
+  domain types; calendar arithmetic and LAO billing periods.
+- **Works:** seven date tests pass, including LAO's own published deadline example.
+- **Incomplete:** workspace-specific table and form styles arrive with the workspace.
+
+## Stage 3: Marketing site
+
+- **Implemented:** hero, the problem, log review preview, additional hours, deadlines, privacy and
+  final call to action, with staggered scroll reveals that respect reduced motion.
+- **Works:** the preview entries can be selected, and the deadline section calculates real dates
+  from any issue date. Checked at 1360 and 390 pixels wide.
+- **Incomplete:** the preview flags are held as fixed text until the analysis exists; a test then
+  ties them to the real checks.
