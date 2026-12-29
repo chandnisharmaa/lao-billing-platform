@@ -111,7 +111,7 @@ Built ahead of log review because every check cites it.
 
 ## Stage 10: Testing and documentation
 
-- **Implemented:** 213 unit tests and 44 browser tests that run against the production build, and
+- **Implemented:** 212 unit tests and 44 browser tests that run against the production build, and
   the README.
 - **Covered:** uploads and extraction accuracy in eight formats; every kind of check, with
   well-documented entries that must not be flagged; request wording and the approval lock;
