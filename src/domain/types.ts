@@ -78,6 +78,8 @@ export interface Decision {
   kind: DecisionKind;
   note: string;
   at: string;
+  /** What the flag said when it was decided. If its facts change, the flag opens again. */
+  about: string;
 }
 
 export interface LogEvent {

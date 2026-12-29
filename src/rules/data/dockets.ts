@@ -283,6 +283,17 @@ export const DOCKET_RULES = [
     tags: ['modest means', 'reasonable', 'standard'],
   }),
   rule({
+    id: 'docket-accuracy',
+    name: 'Accounts must be accurate',
+    category: 'dockets',
+    explanation: 'The lawyer is responsible for making sure the online account, the detailed account and everything sent with them are accurate, with no material errors or omissions. That includes the work of clerks, students and agents.',
+    sources: [
+      { documentId: 'rules', locator: 's. 58(1)(c), p. 38', pdfPage: 38, quote: 'ensure that the following are accurate and do not contain any material errors or omissions' },
+      { documentId: 'dockets-page', locator: 'Opening section', quote: 'Dockets must be accurate in order to support your billed accounts.' },
+    ],
+    tags: ['accurate', 'error', 'inconsistent', 'overlap'],
+  }),
+  rule({
     id: 'docket-no-resubmission',
     name: 'Do not bill the same work twice',
     category: 'dockets',

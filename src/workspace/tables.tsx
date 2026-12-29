@@ -1,3 +1,4 @@
+import { useOpenFlags } from '../analysis/useReviews';
 import { formatHours } from '../cases/cases';
 import { DemoTag } from '../components/ui';
 import { daysBetween, describeDistance, formatDate, formatDateTime, today } from '../deadlines/dates';
@@ -67,6 +68,7 @@ export function DeadlineRows({ deadlines, showCase = true, empty }: { deadlines:
 }
 
 export function LogRows({ logs, showCase = true, empty }: { logs: WorkLog[]; showCase?: boolean; empty: string }) {
+  const flags = useOpenFlags();
   if (!logs.length) return <p className="muted">{empty}</p>;
   return (
     <div className="table-wrap" tabIndex={0} role="region" aria-label="Work logs">
@@ -77,6 +79,9 @@ export function LogRows({ logs, showCase = true, empty }: { logs: WorkLog[]; sho
             {showCase && <th scope="col">Case</th>}
             <th scope="col">Uploaded</th>
             <th scope="col" className="num">Entries</th>
+            <th scope="col" className="num">Confirmed</th>
+            <th scope="col" className="num">Potential</th>
+            <th scope="col" className="num">Suggestions</th>
             <th scope="col">Status</th>
           </tr>
         </thead>
@@ -96,6 +101,9 @@ export function LogRows({ logs, showCase = true, empty }: { logs: WorkLog[]; sho
                 )}
                 <td className="nowrap">{formatDateTime(log.uploadedAt)}</td>
                 <td className="num">{log.entries.length}</td>
+                <td className="num">{flags.get(log.id)?.conflict ?? 0}</td>
+                <td className="num">{flags.get(log.id)?.concern ?? 0}</td>
+                <td className="num">{flags.get(log.id)?.suggestion ?? 0}</td>
                 <td>
                   <span className={`status status-${log.status}`}>{LOG_STATUS_LABEL[log.status]}</span>
                 </td>

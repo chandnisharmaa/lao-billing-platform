@@ -1,3 +1,4 @@
+import { useOpenFlags } from '../../analysis/useReviews';
 import { attentionFor, linksFor } from '../../cases/cases';
 import { EmptyState } from '../../components/ui';
 import { formatDateTime, today } from '../../deadlines/dates';
@@ -12,6 +13,7 @@ import { DeadlineRows, LogRows, RequestRows } from '../tables';
 export function DashboardPage(_: PageProps) {
   const state = useAppState();
   const now = today();
+  const flags = useOpenFlags();
   const activeCases = state.cases.filter((c) => c.status === 'active');
   const waiting = state.logs.filter((l) => l.status !== 'reviewed');
   const requests = state.requests.filter(inProgress);
@@ -20,6 +22,8 @@ export function DashboardPage(_: PageProps) {
   const attention = activeCases.flatMap((c) =>
     attentionFor(c, linksFor(c.id, state), now).map((item) => ({ ...item, reference: c.reference })),
   );
+  // Suggestions are about wording. Only possible rule problems count as issues here.
+  const issues = waiting.reduce((n, l) => n + (flags.get(l.id)?.conflict ?? 0) + (flags.get(l.id)?.concern ?? 0), 0);
   const isEmpty = !state.cases.length && !state.logs.length && !state.requests.length && !state.deadlines.length;
 
   if (isEmpty)
@@ -29,7 +33,10 @@ export function DashboardPage(_: PageProps) {
         <EmptyState title="Nothing here yet">
           <p>Everything you add is saved in this browser and nowhere else.</p>
           <p>
-            <a className="btn btn-primary" href={href('cases', 'new')}>
+            <a className="btn btn-primary" href={href('logs')}>
+              Upload a work log
+            </a>{' '}
+            <a className="btn" href={href('cases', 'new')}>
               Add a case
             </a>
           </p>
@@ -40,6 +47,7 @@ export function DashboardPage(_: PageProps) {
   const figures: [string, number, string][] = [
     ['Cases tracked', activeCases.length, href('cases')],
     ['Logs awaiting review', waiting.length, href('logs')],
+    ['Potential issues to look at', issues, href('logs')],
     ['Requests in progress', requests.length, href('requests')],
     ['Deadlines due or overdue', pressing.length, href('deadlines')],
   ];

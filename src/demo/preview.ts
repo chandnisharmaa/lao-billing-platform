@@ -38,7 +38,7 @@ export const previewLog: PreviewEntry[] = [
       short: 'Vague description',
       why: 'LAO names “letter to counsel” as an example of a description that is insufficient. LAO also asks for an explanation when a letter takes more than 0.1 hours.',
       suggestion:
-        'Letter to counsel; [fill in: which counsel or party], re [fill in: what the letter dealt with]',
+        'Letter to counsel; [fill in: which counsel or party], re [fill in: what it dealt with]',
       reference: 'Billing tips for family lawyers, “When you submit a bill”',
       href: LAO.familyTips,
       confidence: 'high',

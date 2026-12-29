@@ -54,13 +54,30 @@ What was implemented at each stage, what works, and what is incomplete.
 
 Built ahead of log review because every check cites it.
 
-- **Implemented:** 99 rules in eleven topics, each with an explanation, source link, section and
+- **Implemented:** 100 rules in eleven topics, each with an explanation, source link, section and
   page, short quotation, scope, status and the date it was checked; search and filters; editing,
   adding, turning off, re-verifying and restoring rules; a "due for another look" reminder; and
   `npm run verify:rules`, which re-checks every quotation against LAO's live documents.
-- **Works:** all 167 quotations were found on the cited pages on 2026-12-29. The checker was shown
+- **Works:** all 169 quotations were found on the cited pages on 2026-12-29. The checker was shown
   to fail on a wrong quotation and on a wrong page.
 - **Needs manual review:** nine rules, because LAO's own documents disagree or look dated. They are
   the law clerk rate (one cent apart), the annual limit exemption process, payment times, court
   day entry, section 54 assessments, the 50 km travel threshold, family assessment hours,
   specialist report fees and title search fees.
+
+## Stage 7: Work log review
+
+- **Implemented:** 51 checks covering vague and thin descriptions, missing information, tenths,
+  times that disagree or overlap, the daily limit, lunch and waiting time, possible duplicates
+  within and between logs, voicemail, administrative work, account preparation, travel, staff
+  instruction, certificate dates, billing deadlines, authorized hours and disbursements. Each flag
+  shows the original entry, issue, reason, suggestion, LAO reference and confidence. Suggestions
+  can be accepted, rejected or overridden with a reason; entries can be edited, noted, left out or
+  restored. Exports to Word, Excel and CSV, plus a separate review record.
+- **Works:** LAO's own published sample docket raises no flags. Eighteen well-documented entries
+  raise none either. A "confirmed" flag needs a verified rule and an entry that shows the conflict
+  by itself. Accepted wording contains only the lawyer's words, joining words and visible blanks.
+  Exports were opened with python-docx, openpyxl and LibreOffice. 2,000 entries are reviewed in
+  about a third of a second.
+- **Incomplete:** the checks read wording by pattern, in English only. They can miss a problem or
+  raise one that isn't there, which is why each flag states its confidence and can be overridden.
