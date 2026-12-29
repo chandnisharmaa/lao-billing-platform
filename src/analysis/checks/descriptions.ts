@@ -7,6 +7,7 @@ import {
   isAdjournment,
   isCorrespondence,
   isCourtAttendance,
+  isOtherAttendance,
   isTravel,
   isVoicemail,
   mixesPreparationAndCourt,
@@ -85,7 +86,7 @@ export const DESCRIPTION_CHECKS: Check[] = [
       entries.flatMap((e): Flag[] => {
         const hours = e.current.hours ?? 0;
         const text = e.current.description;
-        if (!readable(e) || hours < 1 || isVague(text) || isCourtAttendance(text) || isTravel(text)) return [];
+        if (!readable(e) || hours < 1 || isVague(text) || isCourtAttendance(text) || isTravel(text) || isOtherAttendance(text) || /^wait/.test(fold(text))) return [];
         const needed = hours < 2 ? 2 : hours < 3 ? 3 : hours < 5 ? 5 : 7;
         const quantity = /\b\d+\s*(pages?|pp|volumes?|boxes|exhibits|documents|statements|e-?mails|hours of)\b/.test(fold(text)) ? 2 : 0;
         const detail = new Set(specificWords(text)).size + quantity;
@@ -168,7 +169,7 @@ export const DESCRIPTION_CHECKS: Check[] = [
           entry: e,
           level: 'suggestion',
           issue: 'This appearance adds no tariff hours',
-          why: 'Adjournments, attendances to be spoken to, trial audits and assignment court are treated as preparation time inside the tariff maximum.',
+          why: 'Adjournments, matters not reached, attendances to be spoken to, trial audits and assignment court are treated as preparation time inside the tariff maximum.',
           suggestion: { text: 'When you enter the account online, don’t count this as a conference or an extra court day.' },
           confidence: 'medium',
           because: 'The wording matches one of the appearances LAO lists. If the matter was argued, say so.',

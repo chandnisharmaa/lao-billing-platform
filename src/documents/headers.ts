@@ -119,10 +119,15 @@ export function inferRoles(header: string[] | null, rows: string[][]): ColumnRol
     if (candidates[0] && candidates[0].s > 0.6) assign(candidates[0].i, 'hours');
   }
   if (!taken.has('description')) {
-    const best = open()
-      .map((i) => ({ i, length: column(i).reduce((n, v) => n + v.length, 0) / column(i).length }))
-      .sort((a, b) => b.length - a.length)[0];
+    const longest = (columns: number[]) =>
+      columns.map((i) => ({ i, length: column(i).reduce((n, v) => n + v.length, 0) / column(i).length })).sort((a, b) => b.length - a.length)[0];
+    const best = longest(open());
     if (best && best.length >= 6) assign(best.i, 'description');
+    else {
+      // "Item" or "Notes" is normally set aside, but not when it holds the only sentences in the table.
+      const spare = longest(roles.map((r, i) => (r === 'ignore' ? i : -1)).filter((i) => i >= 0 && column(i).length > 0));
+      if (spare && spare.length >= 12) assign(spare.i, 'description');
+    }
   }
   if (!header) {
     for (const i of open()) {

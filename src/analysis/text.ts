@@ -23,7 +23,7 @@ const STOP = new Set(
 const GENERIC = new Set(
   (
     'review reviewed reviewing draft drafted drafting prepare prepared preparing preparation prep call calls called calling telephone telephoned phone phoned tel tc t/c email emails emailed e-mail e-mails letter letters correspondence corresponded meet meeting met meetings research researched researching work worked working attend attended attending attendance discuss discussed discussion discussions conference confer consult consulted follow follow-up followup revise revised revising revisions read reading write writing wrote send sent sending receive received reply replied respond response report reporting reported update updated updating finalize finalized edit edited editing organize ' +
-    'file files document documents documentation docs doc client clients client\'s counsel opposing other side party parties lawyer court matter matters misc miscellaneous various general materials material case legal law issue issues thing things stuff trial notes note item items task tasks services service message messages text texts etc admin administrative'
+    'file files document documents documentation docs doc client clients client\'s counsel opposing other side party parties lawyer court matter matters misc miscellaneous various general materials material case legal law issue issues thing things stuff trial notes note item items task tasks services service message messages text texts etc admin administrative fax faxed dictate dictated dictating speak spoke speaking'
   ).split(' '),
 );
 
@@ -61,7 +61,8 @@ export function mixesPreparationAndCourt(text: string): boolean {
   const t = fold(text);
   if (/\bprep(are|aration|ared|aring)? (for|to) (and )?attend(ance)?\b(?! (at|on)\b)/.test(t) && !/\band attend/.test(t)) return false;
   const attends = ATTENDS.test(t) || isCourtAttendance(text);
-  const prepares = /\b(prep|prepare[ds]?|preparing|preparation|draft(ed|ing)?|review(ed|ing)?)\b/.test(t);
+  // "Status review" is a kind of hearing, not a review of something.
+  const prepares = /\b(prep|prepare[ds]?|preparing|preparation|draft(ed|ing)?|review(ed|ing)?)\b/.test(t.replace(/\bstatus review\b/g, ''));
   return attends && prepares && !/\bafter (court|the motion|the conference)\b/.test(t);
 }
 
@@ -81,7 +82,10 @@ export const mentionsCourt = (text: string) => /\b(court|trial|hearing)\b/.test(
 
 export function isAdjournment(text: string): boolean {
   const t = fold(text);
-  return isCourtAttendance(text) && /\b(to be spoken to|tbst|trial audit|assignment court|trial scheduling|adjournment|to adjourn|speak to (the )?matter)\b/.test(t);
+  if (!isCourtAttendance(text)) return false;
+  if (/\b(to be spoken to|tbst|trial audit|assignment court|trial scheduling|adjournment|to adjourn|speak to (the )?matter|not reached)\b/.test(t)) return true;
+  // Adjourned with nothing argued or decided.
+  return /\badjourned\b/.test(t) && !/\b(argued|submissions|evidence|heard|order|granted|dismissed|endorsement|consent|timetable|conference|directions)\b/.test(t);
 }
 
 const CORRESPONDENCE = /\b(letters?|e-?mails?|e-?mailed|correspondence|text messages?|texts?|texted)\b/;
@@ -97,7 +101,8 @@ const NUMBER_WORDS: Record<string, number> = { a: 1, an: 1, one: 1, two: 2, thre
 
 /** How many letters or emails an entry says it covers. Null when it is plural but uncounted. */
 export function correspondenceCount(text: string): number | null {
-  const t = fold(text);
+  // "Emails (3)" and "emails x3" give the number afterwards.
+  const t = fold(text).replace(/\b(letters?|e-?mails?|texts?) ?(?:\((\d{1,3})\)|x ?(\d{1,3})\b)/g, (_, noun: string, a?: string, b?: string) => `${a ?? b} ${noun}`);
   const counted = [...t.matchAll(/\b(\d{1,3}|an?|one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:\w+\s+)?(letters?|e-?mails?|texts?|text messages?)\b/g)];
   if (counted.length) return counted.reduce((n, m) => n + (NUMBER_WORDS[m[1]!] ?? Number(m[1])), 0);
   if (/\b(letters|e-?mails|texts|text messages|exchange|exchanged|correspondence)\b/.test(t) && !/^e-?mails? (to|from)\b/.test(t)) return null;
@@ -105,12 +110,13 @@ export function correspondenceCount(text: string): number | null {
 }
 
 export function isVoicemail(text: string): boolean {
-  return /\bvoice ?-?mails?\b|\blvm\b|\bleft (a |detailed |another )?(voice )?message\b|\bno answer\b|\bunanswered\b/.test(fold(text));
+  return /\bvoice ?-?mails?\b|\bl?vm\b|\bleft (a |detailed |another )?(voice )?message\b|\bno answer\b|\bunanswered\b/.test(fold(text));
 }
 
 /** True when the entry also describes a live conversation or other work. */
 export function voicemailWithOtherWork(text: string): boolean {
-  const t = fold(text);
+  // Listening to a message is still only the message.
+  const t = fold(text).replace(/^(review\w*|listen\w* to|receiv\w*|retriev\w*|check\w*) (an? |the |\d+ )?(voice ?-?mails?|vm)\b/, 'voicemail');
   return /\b(spoke|discuss\w*|conversation|returned (the )?call|call(ed)? back|then|e-?mail\w*|letter|draft\w*|review\w*|prepar\w*|meet\w*)\b/.test(t);
 }
 
@@ -150,6 +156,11 @@ export function isTravel(text: string): boolean {
   const t = fold(text);
   if (/\btravel (consent|letter|document|ban|order|restriction|plan|itinerary|motion|with (the )?child)/.test(t)) return false;
   return /^(return )?travel(l?ing|l?ed)?\b|\btravel time\b|\btravel(l?ing|l?ed)? (to|from|to and from) (the )?(court|courthouse|client|office|jail|\d)|^driv(e|ing|en|ove)\b|\bmileage\b/.test(t);
+}
+
+/** Time spent at an examination or a mediation, which is described by the event itself. */
+export function isOtherAttendance(text: string): boolean {
+  return /^attend\w*\b[^.;]*\b(questioning|examination|discover(y|ies)|mediation|assessment)\b/.test(fold(text));
 }
 
 /** Similarity of two descriptions, from 0 to 1, by shared words. */

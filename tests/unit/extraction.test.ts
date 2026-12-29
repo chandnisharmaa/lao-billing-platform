@@ -89,6 +89,17 @@ describe('what the reader sets aside or assumes is reported', () => {
   });
 });
 
+describe('unfamiliar headings', () => {
+  it('are recognised from the dates beneath them, not read as an entry', async () => {
+    const bytes = new TextEncoder().encode('When,Item,Effort\n2026-03-02,Review pension valuation,0.4\n2026-03-03,Draft reply on arrears,0.3\n');
+    const doc = await extractDocument(bytes, 'odd.csv');
+    const plans = planTables(doc);
+    expect(plans[0]).toMatchObject({ headerRow: 0, roles: ['date', 'description', 'hours'] });
+    const reading = readDocument(doc, plans, defaultOptions(doc, plans));
+    expect([reading.entries.length, reading.setAside.length]).toEqual([2, 0]);
+  });
+});
+
 describe('files that cannot be read explain why', () => {
   const failure = async (bytes: Uint8Array, name: string) => {
     try {

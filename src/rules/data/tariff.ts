@@ -212,7 +212,8 @@ export const TARIFF_RULES = [
     id: 'family-adjournments',
     name: 'Adjournments and attendances to be spoken to',
     category: 'family',
-    explanation: 'Adjournments, “to be spoken to” attendances, trial audits and assignment court add no hours. They are treated as preparation time inside the tariff maximum.',
+    explanation:
+      'Adjournments, “to be spoken to” attendances, trial audits and assignment court add no hours. They are treated as preparation time inside the tariff maximum. Court time counts as an actual appearance only if the matter is reached and evidence is led or submissions are made, other than about an adjournment.',
     sources: [
       { documentId: 'tariff', locator: 's. 4.2.1, p. 143', pdfPage: 143, quote: 'No additional hours are allowed for adjournments, to be spoken to attendances, trial audits or assignment court.' },
       { documentId: 'rules', locator: 'Sch. 2, s. 6(a), p. 79', pdfPage: 79, quote: 'actual time spent in attendance at a proceeding may be billed if the matter is reached, evidence is led or submissions are made other than submissions made in support of or opposing an adjournment' },

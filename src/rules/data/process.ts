@@ -381,6 +381,19 @@ export const PROCESS_RULES = [
     params: { days: 30 },
   }),
   rule({
+    id: 'deadline-deemed-delivery',
+    name: 'When an LAO notice counts as delivered',
+    category: 'deadlines',
+    explanation:
+      'Review periods run from delivery of the notice. A notice posted to Legal Aid Online counts as delivered the day after LAO sends word of the posting. Email and fax count the day after they are sent, and mail on the seventh day after mailing, unless there is evidence otherwise.',
+    sources: [
+      { documentId: 'rules', locator: 's. 122(1) to (3), p. 74', pdfPage: 74, quote: 'is deemed to be delivered the day after notice of the posting is transmitted electronically' },
+      { documentId: 'rules', locator: 's. 122(1), p. 74', pdfPage: 74, quote: 'to be delivered on the 7th day after it is mailed' },
+    ],
+    appliesTo: 'Notices from LAO',
+    tags: ['delivery', 'notice', 'review', 'mail', 'portal'],
+  }),
+  rule({
     id: 'deadline-duty-counsel',
     name: 'Duty counsel accounts within 60 days',
     category: 'deadlines',

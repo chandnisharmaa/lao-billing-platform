@@ -1,0 +1,130 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+import { loadDemo, overflow, PAGES, upload, watchErrors, workspace } from './helpers';
+
+async function audit(page: Page) {
+  const { violations } = await new AxeBuilder({ page: page as never }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']).analyze();
+  return violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
+}
+
+test('the marketing page passes an accessibility audit', async ({ browser }) => {
+  for (const viewport of [{ width: 1360, height: 900 }, { width: 390, height: 844 }]) {
+    const page = await (await browser.newContext({ viewport, reducedMotion: 'reduce' })).newPage();
+    await page.goto('/');
+    expect(await audit(page)).toEqual([]);
+  }
+});
+
+for (const [width, height] of [[1360, 900], [390, 844]] as const)
+  test(`every workspace screen passes an audit and fits at ${width} pixels`, async ({ page }) => {
+    test.setTimeout(120_000);
+    const errors = watchErrors(page);
+    await page.setViewportSize({ width, height });
+    await page.goto(workspace());
+    expect(await audit(page), 'empty dashboard').toEqual([]);
+    await loadDemo(page);
+    const check = async (name: string) => {
+      await page.waitForTimeout(150);
+      expect(await audit(page), name).toEqual([]);
+      expect(await overflow(page), `${name} overflow`).toBe(0);
+    };
+    for (const [path, heading] of PAGES) {
+      await page.goto(workspace(path));
+      await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+      await expect(page).toHaveTitle(`${heading} | Tenths`);
+      await check(path);
+    }
+    await page.goto(workspace('cases'));
+    await page.getByRole('link', { name: 'DEMO-101' }).click();
+    await check('case');
+    await page.getByRole('link', { name: 'Edit case' }).click();
+    await check('case form');
+    await page.goto(workspace('logs'));
+    await page.getByRole('link', { name: /parenting motion/ }).click();
+    await check('review');
+    await page.locator('.entry-actions').getByRole('button', { name: 'Edit entry' }).click();
+    await check('entry editor');
+    for (const tab of ['Export and finish', 'Original document', 'History']) {
+      await page.getByRole('link', { name: tab }).click();
+      await check(tab);
+    }
+    await page.goto(workspace('requests'));
+    await page.getByRole('link', { name: /Demonstration request/ }).click();
+    await check('request details');
+    await page.getByRole('button', { name: 'Write the draft' }).click();
+    await check('draft');
+    await page.goto(workspace('rules/family-tariff-table'));
+    await check('rule');
+    await page.goto(workspace('rules/tariff-daily-limit?edit=1'));
+    await check('rule form');
+    await page.goto(workspace('deadlines'));
+    await page.getByRole('button', { name: 'Add a deadline' }).click();
+    await check('deadline form');
+    await upload(page, 'log-messy.csv');
+    await check('import');
+    expect(errors).toEqual([]);
+  });
+
+test('works from the keyboard alone', async ({ page }) => {
+  await loadDemo(page);
+  await page.goto(workspace('logs'));
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('main')).toBeFocused();
+  const link = page.getByRole('link', { name: /parenting motion/ });
+  for (let i = 0; i < 25 && !(await link.evaluate((el) => el === document.activeElement)); i += 1) await page.keyboard.press('Tab');
+  await expect(link).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('main')).toBeFocused();
+  const row = page.getByRole('button', { name: 'Open entry 5' });
+  await row.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Entry 5' })).toBeVisible();
+  const accept = page.getByRole('button', { name: 'Accept: leave it out' });
+  await accept.focus();
+  await page.keyboard.press('Space');
+  await expect(page.locator('.excluded-note')).toBeVisible();
+});
+
+test('the small-screen menu opens, moves and closes', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(workspace());
+  await expect(page.getByRole('navigation', { name: 'Workspace' })).toBeHidden();
+  await page.getByRole('button', { name: 'Menu' }).click();
+  await page.getByRole('link', { name: 'Settings' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Workspace' })).toBeHidden();
+});
+
+test('unknown addresses and missing records are explained', async ({ page }) => {
+  for (const [path, text] of [['nowhere', 'Page not found'], ['cases/gone', 'Case not found'], ['logs/gone', 'Log not found'], ['requests/gone', 'Request not found'], ['rules/gone', 'Rule not found']] as const) {
+    await page.goto(workspace(path));
+    await expect(page.getByRole('heading', { level: 1, name: text })).toBeVisible();
+  }
+});
+
+test('says so when the browser refuses to store anything, and still works', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'indexedDB', { value: { open: () => { throw new Error('blocked'); } } });
+  });
+  await page.goto(workspace());
+  await expect(page.getByRole('alert')).toContainText('not allowing local storage');
+  await page.getByRole('button', { name: 'Load demonstration data' }).click();
+  await expect(page.getByRole('region', { name: 'Work logs' })).toContainText('Demonstration log');
+});
+
+test('says so when a save fails', async ({ page }) => {
+  await loadDemo(page);
+  await page.evaluate(() => {
+    IDBObjectStore.prototype.put = () => {
+      throw new DOMException('full', 'QuotaExceededError');
+    };
+  });
+  await page.goto(workspace('cases'));
+  await page.getByRole('link', { name: 'DEMO-101' }).click();
+  await page.getByRole('button', { name: 'Start a request for this case' }).click();
+  await expect(page.getByRole('alert')).toContainText('storage for this site is full');
+});

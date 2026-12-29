@@ -18,7 +18,7 @@ import { readable } from './descriptions';
 import { h, isService } from './missing';
 
 const ACCOUNT_WORK =
-  /\b(prepar\w*|draft\w*|finali[sz]\w*|submit\w*|complet\w*|render\w*|review\w*)\b[^.;,]{0,40}\b((legal aid|lao|interim|final|my|our|supplementary) (accounts?|billings?|bill|invoices?)|accounts? (to|for) (lao|legal aid)|dockets? (to|for) (lao|legal aid)|billing)\b/;
+  /\b(prepar\w*|draft\w*|finali[sz]\w*|submit\w*|complet\w*|render\w*|review\w*)\b[^.;,]{0,40}\b((legal aid|lao|interim|final|my|our|supplementary) (accounts?|billings?|bill|invoices?)|accounts? (to|for) (lao|legal aid)|dockets? (to|for) (lao|legal aid)|billing)\b|^(legal aid|lao) (billings?|accounts?)\b|^billing\b/;
 const SERVICE_FORM = /\b(affidavits? of service|confirmation (of motion|of conference|form)|form 14c|form 17f)\b/;
 const DELEGATION = /\b(instruct\w*|direct(ed|ing|ions? to)|delegat\w*|brief(ed|ing)?|train(ed|ing)?)\b[^.;]{0,30}\b(clerk|student|assistant|staff|paralegal)\b/;
 const RECEIVES = /\b(instructions?|directions?|assignment)\b[^.;]{0,20}\b(from|by)\b|\breceiv\w*\b[^.;]{0,20}\binstructions?\b/;
@@ -140,7 +140,7 @@ export const BILLING_CHECKS: Check[] = [
     rules: ['docket-waiting'],
     run: ({ entries }) =>
       entries
-        .filter((e) => readable(e) && /\bwait(ed|ing)?\b/.test(fold(e.current.description)) && mentionsAttendance(e.current.description))
+        .filter((e) => readable(e) && /\bwait(ed|ing)?\b/.test(fold(e.current.description)) && /\b(attend|appear|argu|submission)/.test(fold(e.current.description)) && mentionsAttendance(e.current.description))
         .map((e) => ({
           entry: e,
           level: 'concern',

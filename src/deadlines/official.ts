@@ -92,14 +92,16 @@ export interface EventType {
   fallbackDays: number;
   param: string;
   basis: string;
+  /** The period runs from delivery of a notice, which section 122 of the Rules defines. */
+  fromDelivery?: boolean;
 }
 
 export const EVENT_TYPES: EventType[] = [
   { id: 'certificate-received', label: 'I received a certificate', title: 'Accept or decline the certificate', ruleId: 'deadline-acknowledge', fallbackDays: 30, param: 'days', basis: 'after you received the certificate' },
   { id: 'account-submitted', label: 'I submitted an account', title: 'Give the client a copy of the account', ruleId: 'deadline-client-copy', fallbackDays: 14, param: 'days', basis: 'after you submitted the account' },
   { id: 'account-settled', label: 'LAO settled an account', title: 'Request retroactive discretion', ruleId: 'deadline-retroactive-discretion', fallbackDays: 60, param: 'days', basis: 'after the account was settled. Applies only if you did not ask for discretion with the account' },
-  { id: 'discretion-decision', label: 'I received a discretion decision', title: 'Request a review of the discretion decision', ruleId: 'deadline-discretion-review', fallbackDays: 60, param: 'days', basis: 'after notice of the decision was delivered' },
-  { id: 'account-decision', label: 'I received a decision disallowing fees or setting a budget', title: 'Request a review of the decision', ruleId: 'deadline-account-review', fallbackDays: 30, param: 'days', basis: 'after notice of the decision was delivered' },
+  { id: 'discretion-decision', label: 'I received a discretion decision', title: 'Request a review of the discretion decision', ruleId: 'deadline-discretion-review', fallbackDays: 60, param: 'days', basis: 'after notice of the decision was delivered', fromDelivery: true },
+  { id: 'account-decision', label: 'I received a decision disallowing fees or setting a budget', title: 'Request a review of the decision', ruleId: 'deadline-account-review', fallbackDays: 30, param: 'days', basis: 'after notice of the decision was delivered', fromDelivery: true },
 ];
 
 export function eventDeadline(type: EventType, eventDate: ISODate, book: RuleBook): OfficialDeadline | null {

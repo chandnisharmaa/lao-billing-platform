@@ -64,7 +64,7 @@ export interface Reading {
 
 export function planTables(doc: ExtractedDocument): TablePlan[] {
   const plans = doc.grids.map((grid) => {
-    const headerRow = findHeader(grid.rows);
+    const headerRow = findHeader(grid.rows) ?? unfamiliarHeader(grid.rows);
     const body = grid.rows.slice(headerRow === null ? 0 : headerRow + 1).map((r) => r.cells);
     const roles = inferRoles(headerRow === null ? null : grid.rows[headerRow]!.cells, body);
     return { grid, headerRow, roles, include: false };
@@ -89,6 +89,16 @@ function findHeader(rows: GridRow[]): number | null {
     if (score >= 2 && (!best || score > best.score)) best = { i, score };
   });
   return (best as { i: number } | null)?.i ?? null;
+}
+
+/** A first row of labels in words we don't know, above a column that is otherwise all dates. */
+function unfamiliarHeader(rows: GridRow[]): number | null {
+  const first = rows.findIndex((r) => r.cells.filter(Boolean).length >= 2);
+  if (first < 0 || rows.length < first + 3) return null;
+  const labels = rows[first]!.cells;
+  if (labels.some((c) => /\d/.test(c) || c.length > 40)) return null;
+  const roles = inferRoles(null, rows.slice(first + 1).map((r) => r.cells));
+  return roles.includes('date') && labels[roles.indexOf('date')] ? first : null;
 }
 
 export function defaultOptions(doc: ExtractedDocument, plans: TablePlan[]): ReadingOptions {

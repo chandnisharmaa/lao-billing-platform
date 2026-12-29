@@ -54,11 +54,11 @@ What was implemented at each stage, what works, and what is incomplete.
 
 Built ahead of log review because every check cites it.
 
-- **Implemented:** 100 rules in eleven topics, each with an explanation, source link, section and
+- **Implemented:** 101 rules in eleven topics, each with an explanation, source link, section and
   page, short quotation, scope, status and the date it was checked; search and filters; editing,
   adding, turning off, re-verifying and restoring rules; a "due for another look" reminder; and
   `npm run verify:rules`, which re-checks every quotation against LAO's live documents.
-- **Works:** all 169 quotations were found on the cited pages on 2026-12-29. The checker was shown
+- **Works:** all 171 quotations were found on the cited pages on 2026-12-29. The checker was shown
   to fail on a wrong quotation and on a wrong page.
 - **Needs manual review:** nine rules, because LAO's own documents disagree or look dated. They are
   the law clerk rate (one cent apart), the annual limit exemption process, payment times, court
@@ -108,3 +108,19 @@ Built ahead of log review because every check cites it.
 - **Incomplete:** reminders appear only while the workspace is open. LAO's rules read here do not
   say what happens when a deadline falls on a weekend or holiday, so dates are shown as calculated
   and should be treated as firm.
+
+## Stage 10: Testing and documentation
+
+- **Implemented:** 213 unit tests and 44 browser tests that run against the production build, and
+  the README.
+- **Covered:** uploads and extraction accuracy in eight formats; every kind of check, with
+  well-documented entries that must not be flagged; request wording and the approval lock;
+  deadlines; storage, backup and deletion; privacy boundaries (no outside request, and the browser
+  refusing an attempted one); 320 to 1920 pixel screens; scroll reveals and reduced motion; an
+  accessibility audit (axe, WCAG 2.2 AA) of every screen at two sizes; keyboard use; and error
+  handling for bad files, blocked storage and full storage.
+- **Found and fixed here:** marketing content flashed visible before its reveal; unfamiliar column
+  headings were read as a stray row; and wording such as "left VM", "Emails (3)", "status review"
+  and matters not reached was misread by the checks.
+- **Not tested:** Firefox and Safari, which were not available; screen readers, beyond the
+  automated audit; and real client dockets, which this work did not have.

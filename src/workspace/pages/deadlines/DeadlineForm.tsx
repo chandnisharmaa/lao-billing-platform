@@ -133,7 +133,12 @@ export function EventForm({ onDone }: { onDone: () => void }) {
             </select>
           )}
         </Field>
-        <Field label="On what date">{(p) => <DateInput {...p} value={date} onChange={setDate} />}</Field>
+        <Field
+          label="On what date"
+          hint={type?.fromDelivery ? 'Use the date the notice counts as delivered: the day after it was posted online, emailed or faxed, or the 7th day after mailing.' : undefined}
+        >
+          {(p) => <DateInput {...p} value={date} onChange={setDate} />}
+        </Field>
         <Field label="Case">
           {(p) => (
             <select {...p} value={caseId} onChange={(e) => setCaseId(e.target.value)}>
@@ -154,6 +159,12 @@ export function EventForm({ onDone }: { onDone: () => void }) {
               {result.title} by {formatDate(result.date)}.
             </strong>{' '}
             {result.basis} <a href={href('rules', type.ruleId)}>See the rule</a>
+            {type.fromDelivery && (
+              <>
+                {' '}
+                and <a href={href('rules', 'deadline-deemed-delivery')}>when a notice counts as delivered</a>
+              </>
+            )}
           </>
         ) : (
           'Enter a date to see the deadline.'

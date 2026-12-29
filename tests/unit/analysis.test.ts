@@ -193,6 +193,35 @@ describe('court attendances', () => {
   });
 });
 
+describe('wording found in a wider sample of dockets', () => {
+  const at = (description: string, hours: number) => ids({ description, hours, ...(hours >= 0.5 ? T('09:00', `${String(9 + Math.floor(hours)).padStart(2, '0')}:${String(Math.round((hours % 1) * 60)).padStart(2, '0')}`) : {}) });
+  it.each([
+    ['Tel call to client - left VM', 0.1, 'voicemail'],
+    ['Review voicemail from client', 0.1, 'voicemail'],
+    ['Legal Aid billing', 0.4, 'account-preparation'],
+    ['Dictate letter to counsel', 0.1, 'vague'],
+    ['Fax to counsel', 0.1, 'vague'],
+    ['Attended court re motion to change; not reached, adjourned', 1.5, 'adjournment'],
+    ['Attend TBST, matter adjourned to April 9', 0.7, 'adjournment'],
+    ['Emails (3) to and from CAS counsel re kin assessment', 0.5, 'correspondence'],
+  ])('%s (%s)', (description, hours, check) => expect(at(description, hours)).toContain(check));
+  it.each([
+    ['Emails (3) to and from CAS counsel re kin assessment', 0.3],
+    ['Attend status review hearing', 1],
+    ['Waiting at court for matter to be called', 1],
+    ['Attend questioning of respondent at reporting service', 3.2],
+    ['Attend motion for temporary order; argued, adjourned to April 9 for decision', 1.5],
+    ['Attended at OCJ for case conference before Justice Lee; temporary order on consent', 2.1],
+    ['T/c with client re exchange location', 0.2],
+    ['Review Children’s Aid Society disclosure, vols 1-3 (612 pp)', 4.2],
+    ['Draft factum on s. 7 arrears, retroactive support and undue hardship, 22 pages', 5.4],
+    ['Settlement discussions with counsel in hallway following conference', 0.6],
+    ['Net family property calculations', 1.7],
+    ['Interview witness (maternal grandmother) re caregiving history', 1.1],
+    ['Student: research memo on imputing income to self-employed parent, 9 pages', 3],
+  ])('leaves “%s” alone', (description, hours) => expect(at(description, hours)).toEqual([]));
+});
+
 describe('duplicates', () => {
   const row = { date: '2026-10-05', description: 'Draft reply on support arrears', hours: 0.4 };
   it('flags identical entries strongly and similar ones gently', () => {

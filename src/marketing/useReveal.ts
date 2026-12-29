@@ -1,4 +1,4 @@
-import { useEffect, type CSSProperties, type RefObject } from 'react';
+import { useLayoutEffect, type CSSProperties, type RefObject } from 'react';
 
 /**
  * Reveals `[data-reveal]` elements once, as they enter the viewport. Order within a group is
@@ -6,7 +6,8 @@ import { useEffect, type CSSProperties, type RefObject } from 'react';
  * page is fully readable when motion is reduced or IntersectionObserver is missing.
  */
 export function useReveal(root: RefObject<HTMLElement | null>) {
-  useEffect(() => {
+  // Before the first paint, so nothing is seen and then taken away.
+  useLayoutEffect(() => {
     const node = root.current;
     if (!node || !('IntersectionObserver' in window)) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
