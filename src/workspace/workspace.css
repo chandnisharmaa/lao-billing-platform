@@ -1057,6 +1057,248 @@ details.flag summary .level {
   margin-top: 1rem;
 }
 
+/* Requests */
+.request-form fieldset > .field + .field,
+.request-form fieldset > .field-grid + .field,
+.factor-group + .field,
+.work-items + .field {
+  margin-top: 1.1rem;
+}
+
+.request-form > .notice {
+  margin: 1.4rem 0 0;
+}
+
+.request-admin {
+  max-width: 60rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+select.narrow {
+  width: 16rem;
+}
+
+.routes {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.routes .sub {
+  max-width: 72ch;
+}
+
+.rule-links {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+}
+
+.factor-group {
+  margin-top: 1.1rem;
+}
+
+.factor-group .field-label {
+  margin-bottom: 0.35rem;
+}
+
+.factor {
+  padding: 0.4rem 0;
+}
+
+.factor > .field {
+  margin: 0.6rem 0 0.4rem 1.65rem;
+}
+
+.from-log {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-bottom: 1.2rem;
+  padding: 0.9rem 1rem 1rem;
+  background: var(--wash);
+}
+
+.from-log .field {
+  flex: 0 1 18rem;
+}
+
+.work-item {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) 6rem minmax(0, 3fr) auto;
+  gap: 0.4rem 1rem;
+  align-items: end;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.work-item .btn-quiet {
+  padding-bottom: 0.6rem;
+}
+
+.work-total {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin-top: 0.8rem;
+}
+
+.draft-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19rem;
+  gap: 2rem;
+  align-items: start;
+}
+
+.draft {
+  padding: clamp(1.25rem, 4vw, 3rem) clamp(1.1rem, 4.5vw, 3.5rem);
+  border: 1px solid var(--line-strong);
+}
+
+.draft > h2 {
+  font-size: 1.6rem;
+}
+
+.draft-section {
+  margin-top: 1.75rem;
+}
+
+.draft-section > h3 {
+  margin-bottom: 0.5rem;
+  font-size: 1.2rem;
+}
+
+.draft-text {
+  max-width: 70ch;
+  font-family: var(--serif);
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.draft-text p {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.draft-text p + p {
+  margin-top: 0.7rem;
+}
+
+.draft-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin-top: 0.8rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.875rem;
+}
+
+.draft-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.draft-section form .flag-actions {
+  margin-top: 0.7rem;
+}
+
+.approval {
+  position: sticky;
+  top: 1rem;
+  display: grid;
+  gap: 0.9rem;
+  padding: 1.1rem 1.2rem 1.3rem;
+  border-top: 3px solid var(--navy);
+  background: var(--wash);
+}
+
+.approval.is-approved {
+  border-color: var(--done);
+}
+
+.approval h2 {
+  font-size: 1.2rem;
+}
+
+.approval form,
+.approval-actions {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.blockers {
+  padding-left: 1.1rem;
+}
+
+.blockers li + li {
+  margin-top: 0.3rem;
+}
+
+@media (max-width: 74rem) {
+  .draft-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .approval {
+    position: static;
+  }
+}
+
+@media (max-width: 47rem) {
+  .work-item {
+    grid-template-columns: minmax(0, 1fr) 6rem;
+  }
+
+  .work-item > .field:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+}
+
+.print-only {
+  display: none;
+}
+
+/* Printing an approved request gives the letter and nothing else. */
+@media print {
+  .shell {
+    display: block;
+  }
+
+  .side,
+  .tabs,
+  .page-header,
+  .approval,
+  .draft-tools,
+  .request-admin,
+  .demo-bar,
+  .skip-link {
+    display: none !important;
+  }
+
+  main,
+  .draft {
+    padding: 0;
+    border: 0;
+  }
+
+  .draft-layout {
+    display: block;
+  }
+
+  .print-only {
+    display: block;
+    margin-bottom: 1rem;
+    font-weight: 700;
+  }
+
+  @page {
+    margin: 2.2cm;
+  }
+}
+
 /* Original document */
 .original-bar {
   display: flex;

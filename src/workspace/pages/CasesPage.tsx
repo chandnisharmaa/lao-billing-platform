@@ -23,6 +23,7 @@ import type { PageProps } from '../App';
 import { PageHeader } from '../PageHeader';
 import { go, href } from '../router';
 import { DeadlineRows, LogRows, RequestRows } from '../tables';
+import { startRequest } from './RequestsPage';
 
 export function CasesPage({ route }: PageProps) {
   const { cases } = useAppState();
@@ -401,10 +402,20 @@ function CaseDetail({ record }: { record: CaseRecord }) {
       <section className="block">
         <h2>Work logs</h2>
         <LogRows logs={links.logs} showCase={false} empty="No logs linked to this case." />
+        <p className="more">
+          <a className="btn btn-small" href={href('logs', null, { case: record.id })}>
+            Upload a log for this case
+          </a>
+        </p>
       </section>
       <section className="block">
         <h2>Additional hours requests</h2>
         <RequestRows requests={links.requests} showCase={false} empty="No requests linked to this case." />
+        <p className="more">
+          <button type="button" className="btn btn-small" onClick={() => startRequest(record.id)}>
+            Start a request for this case
+          </button>
+        </p>
       </section>
       <section className="block">
         <h2>Delete this case</h2>

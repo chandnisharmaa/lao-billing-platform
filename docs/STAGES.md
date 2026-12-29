@@ -81,3 +81,16 @@ Built ahead of log review because every check cites it.
   about a third of a second.
 - **Incomplete:** the checks read wording by pattern, in English only. They can miss a problem or
   raise one that isn't there, which is why each flag states its confidence and can be overridden.
+
+## Stage 8: Additional hours requests
+
+- **Implemented:** three routes (added authorization, discretionary increase, case management
+  budget) with the LAO rules behind each; saved answers on the certificate, hours, complexity,
+  unforeseen developments, completed and remaining work and reasons; figures and court attendances
+  copied from a reviewed log; a sectioned draft that can be edited; advice when answers don't fit
+  LAO's requirements; approval by a named lawyer; Word, text and print export.
+- **Works:** tests confirm that every word in a draft is the lawyer's own, a fixed set of joining
+  words, or arithmetic. Missing answers become blanks. Export refuses to run until every section is
+  read, no blank remains and the draft is approved, and any later change withdraws the approval.
+- **Incomplete:** the draft is not LAO's own form. LAO takes discretion requests on its Request for
+  Discretion form, so the text has to be copied into it.
