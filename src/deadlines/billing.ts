@@ -14,14 +14,14 @@ export interface BillingPeriod {
   deadline: ISODate;
 }
 
-export function billingPeriods(issueDate: ISODate, terminationDate?: ISODate | null): BillingPeriod[] {
+export function billingPeriods(issueDate: ISODate, terminationDate?: ISODate | null, monthsAfter = 6): BillingPeriod[] {
   const end = terminationDate ?? addMonths(issueDate, 36);
   const periods: BillingPeriod[] = [];
   for (let n = 1; n <= 20; n += 1) {
     const from = addMonths(issueDate, 12 * (n - 1));
     if (from >= end) break;
     const anniversary = addMonths(issueDate, 12 * n);
-    periods.push({ number: n, from, anniversary, deadline: addMonths(anniversary, 6) });
+    periods.push({ number: n, from, anniversary, deadline: addMonths(anniversary, monthsAfter) });
   }
   return periods;
 }

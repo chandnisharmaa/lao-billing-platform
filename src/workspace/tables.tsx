@@ -17,7 +17,11 @@ export const LOG_STATUS_LABEL: Record<WorkLog['status'], string> = {
 export function CaseLink({ id }: { id: string | null }) {
   const { cases } = useAppState();
   const record = id ? cases.find((c) => c.id === id) : undefined;
-  return record ? <a href={href('cases', record.id)}>{record.reference}</a> : <span className="muted">Not linked</span>;
+  return record ? (
+    <a className="reference-link" href={href('cases', record.id)}>
+      {record.reference}
+    </a>
+  ) : <span className="muted">Not linked</span>;
 }
 
 export function DeadlineRows({ deadlines, showCase = true, empty }: { deadlines: Deadline[]; showCase?: boolean; empty: string }) {

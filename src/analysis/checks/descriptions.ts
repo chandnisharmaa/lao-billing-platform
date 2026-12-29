@@ -186,7 +186,7 @@ export const DESCRIPTION_CHECKS: Check[] = [
         const { count, hours: expected } = allowance(e, each);
         if (hours <= expected + 0.001) return [];
         // LAO's own examples of letters worth more: a settlement proposal, an access schedule, a disclosure request.
-        const explained = /\b(settle\w*|offer|proposal|schedule|disclosure|terms|parenting plan|undertakings?|because|respond\w* to|setting out|outlin\w*|detailed)\b/.test(fold(text)) && specificWords(text).length >= 4;
+        const explained = /\b(settle\w*|list|listing|offer|proposal|schedule|disclosure|terms|parenting plan|undertakings?|because|respond\w* to|setting out|outlin\w*|detailed)\b/.test(fold(text)) && specificWords(text).length >= 4;
         if (explained && hours <= expected + 0.5) return [];
         const uncounted = count === null;
         return [

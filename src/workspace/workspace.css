@@ -254,6 +254,22 @@ td.nowrap {
   color: var(--ink-2);
 }
 
+/* A file reference stays on one line; long ones may still break if they must. */
+.reference-link {
+  display: inline-block;
+  max-width: 14rem;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+
+.page-intro .demo-tag {
+  margin-left: 0.5rem;
+}
+
 .prose {
   max-width: 68ch;
   white-space: pre-wrap;
@@ -1055,6 +1071,134 @@ details.flag summary .level {
 
 .export .form-actions {
   margin-top: 1rem;
+}
+
+/* Deadlines */
+.deadline-form {
+  margin-bottom: 1.5rem;
+  padding: 1.1rem 1.25rem 1.25rem;
+  background: var(--wash);
+}
+
+.event-result {
+  max-width: 72ch;
+  margin: 0.4rem 0 1rem;
+}
+
+.official-block {
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.25rem 1.25rem;
+  border: 1px solid var(--line-strong);
+}
+
+.official-block h3,
+.sub-heading {
+  margin-bottom: 0.5rem;
+  font-size: 1.0938rem;
+}
+
+.sub-heading {
+  margin-top: 1.4rem;
+}
+
+.official-list {
+  margin-bottom: 1rem;
+  border-top: 1px solid var(--line-strong);
+  list-style: none;
+}
+
+.official-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.official-list li > a {
+  flex: none;
+}
+
+.past {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.deadline-what {
+  min-width: 15rem;
+}
+
+.deadline-what .sub {
+  max-width: 60ch;
+}
+
+.row-actions {
+  min-width: 11.5rem;
+}
+
+.row-actions > * {
+  margin-right: 0.9rem;
+}
+
+/* Settings */
+.settings {
+  max-width: 50rem;
+}
+
+.settings .block:first-child {
+  margin-top: 0;
+}
+
+.settings .notice {
+  margin: 1rem 0 0;
+}
+
+.after {
+  margin-top: 0.8rem;
+}
+
+.delete-list {
+  border-top: 1px solid var(--line-strong);
+  list-style: none;
+}
+
+.delete-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.delete-all {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.8rem;
+  margin-top: 1.3rem;
+}
+
+.delete-all .field {
+  flex: 1 1 20rem;
+}
+
+.limits h3 {
+  margin: 1.2rem 0 0.4rem;
+  font-size: 1.0625rem;
+}
+
+.limits ul {
+  padding-left: 1.2rem;
+}
+
+.limits li {
+  max-width: 72ch;
+}
+
+.limits li + li {
+  margin-top: 0.35rem;
 }
 
 /* Requests */

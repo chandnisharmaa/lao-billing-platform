@@ -1,12 +1,14 @@
 import { useOpenFlags } from '../../analysis/useReviews';
 import { attentionFor, linksFor } from '../../cases/cases';
-import { EmptyState } from '../../components/ui';
+import { EmptyState, Notice } from '../../components/ui';
 import { formatDateTime, today } from '../../deadlines/dates';
-import { byDate, deadlineState } from '../../deadlines/status';
+import { loadDemo } from '../../demo/demo';
+import { activeReminder, byDate, deadlineState } from '../../deadlines/status';
 import { useAppState } from '../../persistence/useStore';
 import { inProgress } from '../../requests/status';
 import type { PageProps } from '../App';
 import { PageHeader } from '../PageHeader';
+import { plural } from '../format';
 import { href } from '../router';
 import { DeadlineRows, LogRows, RequestRows } from '../tables';
 
@@ -19,6 +21,7 @@ export function DashboardPage(_: PageProps) {
   const requests = state.requests.filter(inProgress);
   const openDeadlines = state.deadlines.filter((d) => !d.completedAt).sort(byDate);
   const pressing = openDeadlines.filter((d) => deadlineState(d, now) !== 'upcoming');
+  const reminders = openDeadlines.filter((d) => activeReminder(d, now) !== null).length;
   const attention = activeCases.flatMap((c) =>
     attentionFor(c, linksFor(c.id, state), now).map((item) => ({ ...item, reference: c.reference })),
   );
@@ -38,8 +41,12 @@ export function DashboardPage(_: PageProps) {
             </a>{' '}
             <a className="btn" href={href('cases', 'new')}>
               Add a case
-            </a>
+            </a>{' '}
+            <button type="button" className="btn" onClick={() => void loadDemo()}>
+              Load demonstration data
+            </button>
           </p>
+          <p className="muted">The demonstration holds three invented cases. You can remove it in Settings.</p>
         </EmptyState>
       </>
     );
@@ -55,6 +62,11 @@ export function DashboardPage(_: PageProps) {
   return (
     <>
       <PageHeader title="Dashboard" />
+      {reminders > 0 && (
+        <Notice tone="caution">
+          {plural(reminders, 'deadline reminder')} for today. <a href={href('deadlines')}>See {reminders === 1 ? 'it' : 'them'}</a>
+        </Notice>
+      )}
       <dl className="figures">
         {figures.map(([label, value, link]) => (
           <div key={label}>
@@ -90,7 +102,7 @@ export function DashboardPage(_: PageProps) {
                   {attention.slice(0, 8).map((item) => (
                     <tr key={item.caseId + item.text}>
                       <th scope="row">
-                        <a href={href('cases', item.caseId)}>{item.reference}</a>
+                        <a className="reference-link" href={href('cases', item.caseId)}>{item.reference}</a>
                       </th>
                       <td className={`attention-${item.severity}`}>{item.text}</td>
                     </tr>

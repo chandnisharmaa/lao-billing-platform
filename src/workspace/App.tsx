@@ -5,9 +5,11 @@ import { BRAND } from '../config/brand';
 import { useAppState } from '../persistence/useStore';
 import { CasesPage } from './pages/CasesPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { DeadlinesPage } from './pages/DeadlinesPage';
 import { LogsPage } from './pages/LogsPage';
 import { RequestsPage } from './pages/RequestsPage';
 import { RulesPage } from './pages/RulesPage';
+import { SettingsPage } from './pages/SettingsPage';
 import { href, useRoute, type Route } from './router';
 
 export interface PageProps {
@@ -25,7 +27,9 @@ const NAV: NavItem[] = [
   { page: 'logs', label: 'Review Work Log', component: LogsPage },
   { page: 'requests', label: 'Additional Hours Requests', component: RequestsPage },
   { page: 'cases', label: 'Cases', component: CasesPage },
+  { page: 'deadlines', label: 'Billing Deadlines', component: DeadlinesPage },
   { page: 'rules', label: 'LAO Billing Rules', component: RulesPage },
+  { page: 'settings', label: 'Settings', component: SettingsPage },
 ];
 
 export function App() {

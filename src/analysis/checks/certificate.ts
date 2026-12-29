@@ -73,10 +73,10 @@ export const CERTIFICATE_CHECKS: Check[] = [
   {
     id: 'past-deadline',
     rules: ['deadline-billing', 'deadline-late-account'],
-    run: ({ entries, caseRecord, today }) => {
+    run: ({ entries, caseRecord, today, book }) => {
       if (!caseRecord?.issueDate) return [];
       const termination = caseTermination(caseRecord);
-      return billingPeriods(caseRecord.issueDate, termination)
+      return billingPeriods(caseRecord.issueDate, termination, book.number('deadline-billing', 'monthsAfterAnniversary', 6))
         .filter((p) => p.deadline < today)
         .flatMap((p) => {
           const late = entries.filter((e) => e.current.date && e.current.date >= p.from && e.current.date < p.anniversary);

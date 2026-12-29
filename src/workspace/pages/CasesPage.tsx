@@ -23,6 +23,7 @@ import type { PageProps } from '../App';
 import { PageHeader } from '../PageHeader';
 import { go, href } from '../router';
 import { DeadlineRows, LogRows, RequestRows } from '../tables';
+import { OfficialPanel } from './deadlines/OfficialPanel';
 import { startRequest } from './RequestsPage';
 
 export function CasesPage({ route }: PageProps) {
@@ -106,7 +107,7 @@ function CaseList() {
                   return (
                     <tr key={c.id}>
                       <th scope="row">
-                        <a href={href('cases', c.id)}>{c.reference}</a>
+                        <a className="reference-link" href={href('cases', c.id)}>{c.reference}</a>
                         {c.isDemo && <DemoTag />}
                         {c.status === 'closed' && <span className="sub">Closed</span>}
                       </th>
@@ -397,7 +398,9 @@ function CaseDetail({ record }: { record: CaseRecord }) {
       </section>
       <section className="block">
         <h2>Deadlines</h2>
-        <DeadlineRows deadlines={links.deadlines} showCase={false} empty="No deadlines recorded for this case." />
+        <DeadlineRows deadlines={links.deadlines} showCase={false} empty="No deadlines tracked for this case yet." />
+        <h3 className="sub-heading">LAO dates for this certificate</h3>
+        <OfficialPanel record={record} />
       </section>
       <section className="block">
         <h2>Work logs</h2>

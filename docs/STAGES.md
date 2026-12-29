@@ -94,3 +94,17 @@ Built ahead of log review because every check cites it.
   read, no blank remains and the draft is approved, and any later change withdraws the approval.
 - **Incomplete:** the draft is not LAO's own form. LAO takes discretion requests on its Request for
   Discretion form, so the text has to be copied into it.
+
+## Stage 9: Deadlines, settings and demonstration data
+
+- **Implemented:** LAO deadlines calculated from each certificate's own dates (billing, extension
+  request, termination, acknowledgement, travel); deadlines that start from events such as an
+  account being settled; manual deadlines; reminders; an overview of cases needing attention;
+  a calendar file for outside reminders; settings with storage details, backup and restore,
+  preferences, deletion controls and an account of the tool's limits; three demonstration cases.
+- **Works:** results match LAO's published example. Every LAO deadline starts unconfirmed, cites
+  its rule, and disappears if that rule is turned off. A backup restores every record and original
+  file exactly, and a damaged or foreign file is refused or cleaned field by field.
+- **Incomplete:** reminders appear only while the workspace is open. LAO's rules read here do not
+  say what happens when a deadline falls on a weekend or holiday, so dates are shown as calculated
+  and should be treated as firm.
