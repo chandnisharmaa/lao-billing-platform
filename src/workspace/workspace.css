@@ -498,7 +498,7 @@ input[type='radio'] {
 }
 
 .toolbar .field {
-  flex: 0 1 18rem;
+  flex: 0 1 15rem;
 }
 
 .toolbar .check {
@@ -568,6 +568,48 @@ input[type='radio'] {
 
 .confirm-message {
   font-weight: 600;
+}
+
+/* Rules */
+.rules-table th[scope='row'] {
+  width: 36%;
+}
+
+.rule-text {
+  max-width: 68ch;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.rule-table {
+  max-width: 56rem;
+  margin-top: 1.4rem;
+}
+
+.sources {
+  max-width: 68ch;
+  border-top: 1px solid var(--line-strong);
+  list-style: none;
+}
+
+.sources li {
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.sources blockquote {
+  margin-top: 0.4rem;
+  color: var(--navy);
+  font-family: var(--serif);
+  font-size: 1.0313rem;
+}
+
+.form-gap {
+  margin-top: 1.2rem;
+}
+
+.form-actions .confirm {
+  margin-left: 0;
 }
 
 /* Upload and import */

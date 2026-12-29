@@ -49,3 +49,18 @@ What was implemented at each stage, what works, and what is incomplete.
   is byte-for-byte the file that was uploaded.
 - **Incomplete:** scanned PDFs are not read (no text recognition). PDFs with unusual layouts, such
   as rotated text or tables nested in tables, may need the CSV or Excel export instead.
+
+## Stage 6: Rules database
+
+Built ahead of log review because every check cites it.
+
+- **Implemented:** 99 rules in eleven topics, each with an explanation, source link, section and
+  page, short quotation, scope, status and the date it was checked; search and filters; editing,
+  adding, turning off, re-verifying and restoring rules; a "due for another look" reminder; and
+  `npm run verify:rules`, which re-checks every quotation against LAO's live documents.
+- **Works:** all 167 quotations were found on the cited pages on 2026-12-29. The checker was shown
+  to fail on a wrong quotation and on a wrong page.
+- **Needs manual review:** nine rules, because LAO's own documents disagree or look dated. They are
+  the law clerk rate (one cent apart), the annual limit exemption process, payment times, court
+  day entry, section 54 assessments, the 50 km travel threshold, family assessment hours,
+  specialist report fees and title search fees.

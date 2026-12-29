@@ -31,7 +31,10 @@ export interface SourceDocument {
 }
 
 export interface RuleSource {
+  /** A built-in document, or `custom` with its own title and address. */
   documentId: string;
+  title?: string;
+  url?: string;
   /** Section and page, in the document's own numbering. */
   locator: string;
   /** Page of the PDF file, used by the verification script. */
@@ -53,6 +56,8 @@ export interface Rule {
   reviewNote?: string;
   lastVerified: ISODate | null;
   tags: string[];
+  /** A table reproduced from the source, such as tariff maximums. */
+  table?: { columns: string[]; rows: string[][] };
   /** Numbers the checks read, editable when LAO changes them. */
   params?: Record<string, number>;
   origin: 'built-in' | 'custom';

@@ -6,6 +6,7 @@ import { useAppState } from '../persistence/useStore';
 import { CasesPage } from './pages/CasesPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { LogsPage } from './pages/LogsPage';
+import { RulesPage } from './pages/RulesPage';
 import { href, useRoute, type Route } from './router';
 
 export interface PageProps {
@@ -22,6 +23,7 @@ const NAV: NavItem[] = [
   { page: 'dashboard', label: 'Dashboard', component: DashboardPage },
   { page: 'logs', label: 'Review Work Log', component: LogsPage },
   { page: 'cases', label: 'Cases', component: CasesPage },
+  { page: 'rules', label: 'LAO Billing Rules', component: RulesPage },
 ];
 
 export function App() {
