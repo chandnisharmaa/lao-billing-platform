@@ -1,0 +1,285 @@
+import type { EntryFields } from '../domain/types';
+import { headerScore, inferRoles, type ColumnRole } from './headers';
+import type { ExtractedDocument, Grid, GridRow, TextLine } from './types';
+import {
+  TOTAL_ROW,
+  inferDateOrder,
+  isDateCell,
+  matchDate,
+  parseAmount,
+  parseHours,
+  parseTimePair,
+  parseTimeRange,
+  type DateOrder,
+} from './values';
+
+/** Turns extracted rows or lines into docket entries. Pure functions: no storage, no interface. */
+
+export const MAX_ENTRIES = 5000;
+
+export interface TablePlan {
+  grid: Grid;
+  headerRow: number | null;
+  roles: ColumnRole[];
+  include: boolean;
+}
+
+export interface ReadingOptions {
+  dateOrder: DateOrder;
+  /** Year for dates written without one, supplied by the lawyer. */
+  year: number | null;
+  /** Repeat the date above when a row leaves it blank. */
+  repeatDates: boolean;
+  /** Rows the reader set aside that the lawyer wants kept, by row key. */
+  keepRows: string[];
+}
+
+export interface DraftEntry {
+  fields: EntryFields;
+  page?: number;
+  row: number;
+  text: string;
+}
+
+export interface SetAside {
+  key: string;
+  row: number;
+  page?: number;
+  text: string;
+  reason: string;
+}
+
+export interface Reading {
+  entries: DraftEntry[];
+  setAside: SetAside[];
+  /** Conditions the lawyer should settle before relying on the result. */
+  ambiguousDates: number;
+  missingYears: number;
+  blankDates: number;
+  assumedAfternoon: number;
+  truncated: boolean;
+}
+
+/* --------------------------------------------------------------- tables */
+
+export function planTables(doc: ExtractedDocument): TablePlan[] {
+  const plans = doc.grids.map((grid) => {
+    const headerRow = findHeader(grid.rows);
+    const body = grid.rows.slice(headerRow === null ? 0 : headerRow + 1).map((r) => r.cells);
+    const roles = inferRoles(headerRow === null ? null : grid.rows[headerRow]!.cells, body);
+    return { grid, headerRow, roles, include: false };
+  });
+  // A second table with no heading of its own usually continues the first.
+  for (let i = 1; i < plans.length; i += 1) {
+    const [previous, plan] = [plans[i - 1]!, plans[i]!];
+    if (plan.headerRow === null && previous.headerRow !== null && plan.roles.length === previous.roles.length) plan.roles = [...previous.roles];
+  }
+  plans.forEach((p) => (p.include = usable(p.roles)));
+  return plans;
+}
+
+export function usable(roles: ColumnRole[]): boolean {
+  return roles.includes('description') && (roles.includes('date') || roles.includes('hours'));
+}
+
+function findHeader(rows: GridRow[]): number | null {
+  let best: { i: number; score: number } | null = null;
+  rows.slice(0, 25).forEach((row, i) => {
+    const score = headerScore(row.cells);
+    if (score >= 2 && (!best || score > best.score)) best = { i, score };
+  });
+  return (best as { i: number } | null)?.i ?? null;
+}
+
+export function defaultOptions(doc: ExtractedDocument, plans: TablePlan[]): ReadingOptions {
+  const dates = plans.some((p) => p.include)
+    ? plans.filter((p) => p.include).flatMap((p) => p.grid.rows.map((r) => r.cells[p.roles.indexOf('date')] ?? ''))
+    : doc.lines.map((l) => l.text);
+  return { dateOrder: inferDateOrder(dates)?.order ?? 'month-first', year: null, repeatDates: false, keepRows: [] };
+}
+
+const emptyFields = (): EntryFields => ({
+  date: null, dateText: '', start: null, end: null, hours: null, hoursText: '', timekeeper: '', description: '', amount: null, kind: 'service',
+});
+
+export function readDocument(doc: ExtractedDocument, plans: TablePlan[], options: ReadingOptions): Reading {
+  const reading: Reading = {
+    entries: [], setAside: [], ambiguousDates: 0, missingYears: 0, blankDates: 0, assumedAfternoon: 0, truncated: false,
+  };
+  const active = plans.filter((p) => p.include);
+  if (active.length) active.forEach((p) => readTable(p, plans.indexOf(p), options, reading));
+  else readLines(doc.lines, options, reading);
+  if (reading.entries.length > MAX_ENTRIES) {
+    reading.entries.length = MAX_ENTRIES;
+    reading.truncated = true;
+  }
+  return reading;
+}
+
+function applyDate(fields: EntryFields, text: string, options: ReadingOptions, reading: Reading) {
+  fields.dateText = text;
+  const match = matchDate(text, { order: options.dateOrder, year: options.year });
+  if (!match) return;
+  fields.date = match.date;
+  if (match.ambiguous) reading.ambiguousDates += 1;
+  if (match.missingYear) reading.missingYears += 1;
+}
+
+function readTable(plan: TablePlan, tableIndex: number, options: ReadingOptions, reading: Reading) {
+  const at = (row: GridRow, role: ColumnRole) => {
+    const i = plan.roles.indexOf(role);
+    return i < 0 ? '' : (row.cells[i] ?? '').trim();
+  };
+  const header = plan.headerRow === null ? null : plan.grid.rows[plan.headerRow]!.cells.join('|').toLowerCase();
+  let lastDate = '';
+  let previous: DraftEntry | null = null;
+
+  plan.grid.rows.forEach((row, i) => {
+    if (plan.headerRow !== null && i <= plan.headerRow) return;
+    const joined = row.cells.filter(Boolean).join(' ');
+    if (!joined) return;
+    if (header !== null && row.cells.join('|').toLowerCase() === header) return;
+
+    const key = `${tableIndex}:${row.number}`;
+    const dateText = at(row, 'date');
+    const description = at(row, 'description');
+    const hoursText = at(row, 'hours');
+    const range = plan.roles.includes('range') ? parseTimeRange(at(row, 'range')) : parseTimePair(at(row, 'start'), at(row, 'end'));
+    const amount = parseAmount(at(row, 'amount'));
+    // Words in the hours column are not a time. A number that will not parse still is one, and gets flagged.
+    const hasTime = /\d/.test(hoursText) || range.start !== null || range.end !== null;
+    const kept = options.keepRows.includes(key);
+    const setAside = (reason: string) =>
+      reading.setAside.push({ key, row: row.number, ...(row.page ? { page: row.page } : {}), text: joined, reason });
+
+    if (!kept) {
+      const first = row.cells.find(Boolean) ?? '';
+      if (!isDateCell(dateText) && (TOTAL_ROW.test(first) || TOTAL_ROW.test(description))) return setAside('Looks like a total');
+      if (!/\d/.test(dateText) && !hasTime && amount === null) {
+        if (plan.grid.wraps && previous && description && !dateText) {
+          previous.fields.description = `${previous.fields.description} ${description}`.trim();
+          previous.text += ` ${joined}`;
+          return undefined;
+        }
+        return setAside('No date, time or hours');
+      }
+      if (!description && !hasTime && amount === null && !matchDate(dateText, { order: options.dateOrder, year: 2000 }))
+        return setAside('Not readable as an entry');
+    }
+
+    const fields = emptyFields();
+    if (dateText) {
+      applyDate(fields, dateText, options, reading);
+      lastDate = dateText;
+    } else {
+      reading.blankDates += 1;
+      if (options.repeatDates && lastDate) applyDate(fields, lastDate, options, { ...reading });
+    }
+    const parsed = parseHours(hoursText);
+    Object.assign(fields, {
+      description,
+      hours: parsed.hours,
+      hoursText,
+      start: range.start,
+      end: range.end,
+      timekeeper: at(row, 'timekeeper'),
+      amount,
+      kind: !hasTime && amount !== null ? 'disbursement' : 'service',
+    } satisfies Partial<EntryFields>);
+    if (range.assumedAfternoon) reading.assumedAfternoon += 1;
+    previous = { fields, row: row.number, ...(row.page ? { page: row.page } : {}), text: joined };
+    reading.entries.push(previous);
+    return undefined;
+  });
+}
+
+/* --------------------------------------------------------- running text */
+
+const TRAILING_AMOUNT = /\s+\$?\d{1,3}(?:,\d{3})*\.\d{2}\s*$|\s+\$\d+(?:\.\d{2})?\s*$/;
+const TRAILING_HOURS = /[\s([–—-]+(\d{1,2}(?:\.\d{1,2})?|\.\d{1,2})\s*(h|hrs?\.?|hours?)?\s*[)\]]?\.?\s*$/i;
+const TRAILING_DURATION = /[\s([–—-]+(\d+\s*(?:hrs?|hours?|h)\s*(?:and\s*)?\d{1,2}\s*(?:mins?|minutes?|m)|\d{1,3}\s*(?:mins?|minutes?))\s*[)\]]?\.?\s*$/i;
+const CLOCK = String.raw`\d{1,2}(?:[:h]\d{2})?\s*(?:[ap]\.?\s?m\.?)?`;
+const RANGE = new RegExp(String.raw`[([]?\s*(\d{1,2}[:h]\d{2}\s*(?:[ap]\.?\s?m\.?)?|\d{1,2}\s*[ap]\.?\s?m\.?)\s*(?:-|–|—|to|until|\s)\s*(${CLOCK})\s*[)\]]?`, 'i');
+
+/** One docket line with no table: date first, then the work, then times and hours. */
+export function readLine(rest: string): Pick<EntryFields, 'description' | 'hours' | 'hoursText' | 'start' | 'end' | 'timekeeper' | 'amount'> & { assumed: boolean } {
+  let text = rest.replace(/\t/g, '  ').trim();
+  let amount: number | null = null;
+  const money = TRAILING_AMOUNT.exec(text);
+  // "1.40" on its own is hours. A second number before it makes it a dollar amount.
+  if (money && (money[0].includes('$') || TRAILING_HOURS.test(text.slice(0, money.index)))) {
+    amount = parseAmount(money[0]);
+    text = text.slice(0, money.index).trim();
+  }
+  let hoursText = '';
+  const duration = TRAILING_DURATION.exec(text);
+  const hours = duration ?? TRAILING_HOURS.exec(text);
+  if (hours && (duration || hours[2] || hours[1]!.includes('.') || RANGE.test(text.slice(0, hours.index)))) {
+    hoursText = duration ? duration[1]! : `${hours[1]}${hours[2] ? ` ${hours[2]}` : ''}`;
+    text = text.slice(0, hours.index).trim();
+  }
+  let start = null;
+  let end = null;
+  let assumed = false;
+  const range = RANGE.exec(text);
+  if (range) {
+    const parsed = parseTimeRange(`${range[1]} - ${range[2]}`);
+    if (parsed.start && parsed.end) {
+      ({ start, end } = parsed);
+      assumed = parsed.assumedAfternoon;
+      text = `${text.slice(0, range.index)} ${text.slice(range.index + range[0].length)}`;
+    }
+  }
+  let timekeeper = '';
+  text = text.replace(/\s+(\d{5,8})\s*$/, (_, id: string) => {
+    timekeeper = id;
+    return '';
+  });
+  const description = text.replace(/\s+/g, ' ').replace(/^[\s:;,.–—-]+|[\s:;,–—-]+$/g, '');
+  return { description, hours: parseHours(hoursText).hours, hoursText, start, end, timekeeper, amount, assumed };
+}
+
+function readLines(lines: TextLine[], options: ReadingOptions, reading: Reading) {
+  let heading: string | null = null;
+  let previous: DraftEntry | null = null;
+  for (const line of lines) {
+    const text = line.text.replace(/^[•·▪*-]\s+/, '');
+    const place = { row: line.number, ...(line.page ? { page: line.page } : {}) };
+    const key = `line:${line.number}`;
+    const match = matchDate(text, { order: options.dateOrder, year: options.year });
+    const rest = match ? text.trim().slice(match.text.length) : text;
+    if (match && !rest.replace(/[\s:;,.–—-]/g, '')) {
+      heading = match.text;
+      previous = null;
+      continue;
+    }
+    const parsed = readLine(rest);
+    const hasTime = parsed.hoursText !== '' || parsed.start !== null;
+    if (TOTAL_ROW.test(text) && !options.keepRows.includes(key)) {
+      reading.setAside.push({ key, ...place, text, reason: 'Looks like a total' });
+      previous = null;
+      continue;
+    }
+    if (!match && !(heading && hasTime)) {
+      if (previous) {
+        // The rest of a wrapped line. Its hours, if any, belong to the entry it continues.
+        const joined = readLine(`${previous.text.slice(previous.fields.dateText.length)} ${text}`);
+        previous.text += ` ${text}`;
+        const { assumed, ...fields } = joined;
+        Object.assign(previous.fields, fields);
+        if (assumed) reading.assumedAfternoon += 1;
+      } else if (options.keepRows.includes(key)) {
+        reading.entries.push({ fields: { ...emptyFields(), description: text }, ...place, text });
+      } else reading.setAside.push({ key, ...place, text, reason: 'No date, time or hours' });
+      continue;
+    }
+    const fields = emptyFields();
+    applyDate(fields, match ? match.text : heading!, options, match ? reading : { ...reading });
+    const { assumed, ...found } = parsed;
+    Object.assign(fields, found, { kind: !hasTime && found.amount !== null ? 'disbursement' : 'service' });
+    if (assumed) reading.assumedAfternoon += 1;
+    const entry: DraftEntry = { fields, ...place, text };
+    reading.entries.push(entry);
+    previous = match ? entry : null;
+  }
+}

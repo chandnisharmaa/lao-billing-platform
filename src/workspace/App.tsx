@@ -5,6 +5,7 @@ import { BRAND } from '../config/brand';
 import { useAppState } from '../persistence/useStore';
 import { CasesPage } from './pages/CasesPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { LogsPage } from './pages/LogsPage';
 import { href, useRoute, type Route } from './router';
 
 export interface PageProps {
@@ -19,6 +20,7 @@ interface NavItem {
 
 const NAV: NavItem[] = [
   { page: 'dashboard', label: 'Dashboard', component: DashboardPage },
+  { page: 'logs', label: 'Review Work Log', component: LogsPage },
   { page: 'cases', label: 'Cases', component: CasesPage },
 ];
 

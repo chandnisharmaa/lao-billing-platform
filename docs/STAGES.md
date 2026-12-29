@@ -36,3 +36,16 @@ What was implemented at each stage, what works, and what is incomplete.
 - **Works:** a case added in the browser survives a reload; storage and case tests pass; no
   horizontal overflow at 390 pixels.
 - **Incomplete:** logs, requests, deadlines and rules appear in the navigation as their stages land.
+
+## Stage 5: Document processing
+
+- **Implemented:** readers for PDF, DOCX, CSV/text and XLSX; column detection from headings or
+  contents; date, time, duration and amount parsing; a check screen for ambiguous dates, missing
+  years, blank dates and rows set aside; the original document view with its fingerprint.
+- **Works:** ten ground-truth entries extracted with every field correct from eight files made by
+  Word, Excel, LibreOffice, ReportLab and plain CSV writers. In a separate stress run, 120
+  randomly generated PDF layouts (2,306 entries) were also read without an error. Scans, locked,
+  damaged, empty, oversized and unsupported files each explain what to do. A downloaded original
+  is byte-for-byte the file that was uploaded.
+- **Incomplete:** scanned PDFs are not read (no text recognition). PDFs with unusual layouts, such
+  as rotated text or tables nested in tables, may need the CSV or Excel export instead.

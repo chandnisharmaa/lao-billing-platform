@@ -50,6 +50,10 @@ export default defineConfig({
         marketing: resolve(import.meta.dirname, 'index.html'),
         workspace: resolve(import.meta.dirname, 'workspace/index.html'),
       },
+      output: {
+        // Some static hosts send .mjs with the wrong type, which would stop the PDF worker.
+        assetFileNames: (asset) => (asset.names[0]?.endsWith('.mjs') ? 'assets/[name]-[hash].js' : 'assets/[name]-[hash][extname]'),
+      },
     },
   },
   test: {
