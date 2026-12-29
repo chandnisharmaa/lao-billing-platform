@@ -27,3 +27,12 @@ What was implemented at each stage, what works, and what is incomplete.
   from any issue date. Checked at 1360 and 390 pixels wide.
 - **Incomplete:** the preview flags are held as fixed text until the analysis exists; a test then
   ties them to the real checks.
+
+## Stage 4: Local storage, cases and dashboard
+
+- **Implemented:** IndexedDB storage with ordered writes, failure reporting and syncing between
+  tabs; workspace navigation; case records with validation; the dashboard tables; deletion that
+  asks whether linked records go too.
+- **Works:** a case added in the browser survives a reload; storage and case tests pass; no
+  horizontal overflow at 390 pixels.
+- **Incomplete:** logs, requests, deadlines and rules appear in the navigation as their stages land.

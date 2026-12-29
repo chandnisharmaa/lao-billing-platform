@@ -1,0 +1,133 @@
+import { attentionFor, linksFor } from '../../cases/cases';
+import { EmptyState } from '../../components/ui';
+import { formatDateTime, today } from '../../deadlines/dates';
+import { byDate, deadlineState } from '../../deadlines/status';
+import { useAppState } from '../../persistence/useStore';
+import { inProgress } from '../../requests/status';
+import type { PageProps } from '../App';
+import { PageHeader } from '../PageHeader';
+import { href } from '../router';
+import { DeadlineRows, LogRows, RequestRows } from '../tables';
+
+export function DashboardPage(_: PageProps) {
+  const state = useAppState();
+  const now = today();
+  const activeCases = state.cases.filter((c) => c.status === 'active');
+  const waiting = state.logs.filter((l) => l.status !== 'reviewed');
+  const requests = state.requests.filter(inProgress);
+  const openDeadlines = state.deadlines.filter((d) => !d.completedAt).sort(byDate);
+  const pressing = openDeadlines.filter((d) => deadlineState(d, now) !== 'upcoming');
+  const attention = activeCases.flatMap((c) =>
+    attentionFor(c, linksFor(c.id, state), now).map((item) => ({ ...item, reference: c.reference })),
+  );
+  const isEmpty = !state.cases.length && !state.logs.length && !state.requests.length && !state.deadlines.length;
+
+  if (isEmpty)
+    return (
+      <>
+        <PageHeader title="Dashboard" />
+        <EmptyState title="Nothing here yet">
+          <p>Everything you add is saved in this browser and nowhere else.</p>
+          <p>
+            <a className="btn btn-primary" href={href('cases', 'new')}>
+              Add a case
+            </a>
+          </p>
+        </EmptyState>
+      </>
+    );
+
+  const figures: [string, number, string][] = [
+    ['Cases tracked', activeCases.length, href('cases')],
+    ['Logs awaiting review', waiting.length, href('logs')],
+    ['Requests in progress', requests.length, href('requests')],
+    ['Deadlines due or overdue', pressing.length, href('deadlines')],
+  ];
+
+  return (
+    <>
+      <PageHeader title="Dashboard" />
+      <dl className="figures">
+        {figures.map(([label, value, link]) => (
+          <div key={label}>
+            <dt>
+              <a href={link}>{label}</a>
+            </dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="dash">
+        <section className="block">
+          <h2>Upcoming deadlines</h2>
+          <DeadlineRows deadlines={openDeadlines.slice(0, 6)} empty="No open deadlines." />
+          {openDeadlines.length > 6 && (
+            <p className="more">
+              <a href={href('deadlines')}>All {openDeadlines.length} open deadlines</a>
+            </p>
+          )}
+        </section>
+        <section className="block">
+          <h2>Cases needing attention</h2>
+          {attention.length ? (
+            <div className="table-wrap" tabIndex={0} role="region" aria-label="Cases needing attention">
+              <table className="data">
+                <thead>
+                  <tr>
+                    <th scope="col">Case</th>
+                    <th scope="col">Reason</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {attention.slice(0, 8).map((item) => (
+                    <tr key={item.caseId + item.text}>
+                      <th scope="row">
+                        <a href={href('cases', item.caseId)}>{item.reference}</a>
+                      </th>
+                      <td className={`attention-${item.severity}`}>{item.text}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="muted">No case needs attention today.</p>
+          )}
+        </section>
+      </div>
+      <section className="block">
+        <h2>Logs awaiting review</h2>
+        <LogRows logs={waiting} empty="No logs are waiting." />
+      </section>
+      <section className="block">
+        <h2>Requests in progress</h2>
+        <RequestRows requests={requests} empty="No requests in progress." />
+      </section>
+      <section className="block">
+        <h2>Recent activity</h2>
+        {state.activity.length ? (
+          <div className="table-wrap" tabIndex={0} role="region" aria-label="Recent activity">
+            <table className="data">
+              <thead>
+                <tr>
+                  <th scope="col">When</th>
+                  <th scope="col">What</th>
+                </tr>
+              </thead>
+              <tbody>
+                {state.activity.slice(0, 10).map((a) => (
+                  <tr key={a.id}>
+                    <td className="nowrap">{formatDateTime(a.at)}</td>
+                    <td>{a.link ? <a href={a.link}>{a.text}</a> : a.text}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className="muted">No activity recorded yet.</p>
+        )}
+      </section>
+    </>
+  );
+}

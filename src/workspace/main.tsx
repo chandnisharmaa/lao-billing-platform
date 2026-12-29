@@ -1,7 +1,19 @@
 import '../styles/fonts';
 import '../styles/tokens.css';
 import '../styles/base.css';
+import './workspace.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { store } from '../persistence/store';
+import { App } from './App';
+import { ErrorBoundary } from './ErrorBoundary';
 
-createRoot(document.getElementById('root')!).render(<StrictMode><p>Workspace</p></StrictMode>);
+void store.load();
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
+  </StrictMode>,
+);
