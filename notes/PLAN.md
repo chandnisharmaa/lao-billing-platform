@@ -59,5 +59,5 @@ deadlines. It is a review tool, not a chatbot or a general legal assistant.
 9. Deadlines
 10. Testing and documentation
 
-Each stage is tested, committed and pushed on its own. `docs/STAGES.md` records what was
+Each stage is tested, committed and pushed on its own. `notes/STAGES.md` records what was
 implemented, what works and what is incomplete.

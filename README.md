@@ -39,6 +39,19 @@ Use HTTPS (or `localhost`), because browsers switch off file fingerprints and co
 clipboard on plain HTTP. The security policy that blocks outside requests is part of the built
 pages, not the development server.
 
+### GitHub Pages
+
+The `docs/` folder holds a built copy of the site for GitHub Pages. In the repository's
+**Settings > Pages**, choose **Deploy from a branch**, then this branch and the `/docs` folder.
+Pages does not build the site itself, so after changing the code, rebuild that copy and push it:
+
+```bash
+npm run build:pages
+```
+
+Do not edit files in `docs/` by hand. Each build replaces the whole folder. Everything in it is
+public once Pages is on, even if the repository is private.
+
 ### Test
 
 ```bash
@@ -141,5 +154,5 @@ Public Sans and Source Serif 4.
 | `tests` | Unit tests, browser tests, and documents made by other software |
 
 The product name is set in `src/config/brand.ts` and in the two HTML files.
-[docs/PLAN.md](docs/PLAN.md) explains the design, and [docs/STAGES.md](docs/STAGES.md) records
+[notes/PLAN.md](notes/PLAN.md) explains the design, and [notes/STAGES.md](notes/STAGES.md) records
 what each stage delivered.
