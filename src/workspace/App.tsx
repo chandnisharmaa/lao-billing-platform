@@ -83,7 +83,7 @@ export function App() {
           </ul>
         </nav>
         <p className="side-note">
-          Saved on this device only. {BRAND.independence} <a href="../privacy/">Privacy</a> <a href="../terms/">Terms</a>
+          Saved on this device only. <a href="../privacy/">Privacy</a> <a href="../terms/">Terms</a>
         </p>
       </header>
       <main id="main" ref={main} tabIndex={-1}>

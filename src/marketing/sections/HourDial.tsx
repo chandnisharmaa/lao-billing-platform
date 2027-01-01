@@ -24,7 +24,7 @@ export function HourDial() {
   return (
     <figure className="dial" aria-labelledby={`${slider}-title`}>
       <figcaption id={`${slider}-title`}>What does “0.4” mean?</figcaption>
-      <p>Lawyers split each hour into ten pieces. One piece is 0.1, which is six minutes.</p>
+      <p>Lawyers bill in tenths of an hour. Each piece is six minutes.</p>
       <div className="dial-row">
         <svg viewBox="0 0 200 200" aria-hidden="true">
           {Array.from({ length: 10 }, (_, i) => (
@@ -35,26 +35,22 @@ export function HourDial() {
           </text>
         </svg>
         <output htmlFor={slider}>
-          <span>
-            <strong>{hours.toFixed(1)}</strong> {pieces === 10 ? 'hour' : 'hours'} is
-          </span>
-          <span className="dial-answer">{inMinutes(hours)}</span>
-          <span className="dial-answer">{worth(hours)}</span>
+          <span>{inMinutes(hours)}</span>
+          <span>{worth(hours)}</span>
         </output>
       </div>
-      <label htmlFor={slider}>Drag to try another amount</label>
       <input
         id={slider}
         type="range"
         min={1}
         max={10}
         value={pieces}
+        aria-label="Hours"
         aria-valuetext={`${hours.toFixed(1)} hours, ${inMinutes(hours)}, ${worth(hours)}`}
         onChange={(event) => setPieces(Number(event.target.value))}
       />
       <p className="dial-foot">
-        At ${TIER_ONE.rate.toFixed(2)} an hour before tax, LAO’s <ExternalLink href={LAO.rules}>Tier 1 rate</ExternalLink> for certificates issued
-        since {TIER_ONE.since}. Tiers 2 and 3, and northern areas, pay more.
+        At ${TIER_ONE.rate.toFixed(2)} an hour, LAO’s current <ExternalLink href={LAO.rules}>Tier 1 rate</ExternalLink>.
       </p>
     </figure>
   );

@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useOpenFlags } from '../../analysis/useReviews';
 import { attentionFor, linksFor } from '../../cases/cases';
 import { DataTable } from '../../components/DataTable';
-import { EmptyState, Notice } from '../../components/ui';
+import { EmptyState } from '../../components/ui';
 import { formatDateTime, today } from '../../deadlines/dates';
 import { loadDemo } from '../../demo/demo';
 import { activeReminder, byDate, deadlineState } from '../../deadlines/status';
@@ -25,7 +25,10 @@ export function DashboardPage({ route }: PageProps) {
   const pressing = openDeadlines.filter((d) => deadlineState(d, now) !== 'upcoming');
   const reminders = openDeadlines.filter((d) => activeReminder(d, now) !== null).length;
   const attention = activeCases.flatMap((c) =>
-    attentionFor(c, linksFor(c.id, state), now).map((item) => ({ ...item, reference: c.reference })),
+    attentionFor(c, linksFor(c.id, state), now)
+      // Dates are already in the deadlines table beside this one.
+      .filter((item) => item.severity === 'hours' || item.severity === 'setup')
+      .map((item) => ({ ...item, reference: c.reference })),
   );
   // Suggestions are about wording. Only possible rule problems count as issues here.
   const issues = waiting.reduce((n, l) => n + (flags.get(l.id)?.conflict ?? 0) + (flags.get(l.id)?.concern ?? 0), 0);
@@ -72,11 +75,6 @@ export function DashboardPage({ route }: PageProps) {
   return (
     <>
       <PageHeader title="Dashboard" />
-      {reminders > 0 && (
-        <Notice tone="caution">
-          {plural(reminders, 'deadline reminder')} for today. <a href={href('deadlines')}>See {reminders === 1 ? 'it' : 'them'}</a>
-        </Notice>
-      )}
       <dl className="figures">
         {figures.map(([label, value, link]) => (
           <div key={label}>
@@ -90,10 +88,11 @@ export function DashboardPage({ route }: PageProps) {
       <div className="dash">
         <section className="block">
           <h2>Upcoming deadlines</h2>
-          <DeadlineRows deadlines={openDeadlines.slice(0, 6)} empty="No open deadlines." />
-          {openDeadlines.length > 6 && (
+          <DeadlineRows deadlines={openDeadlines.slice(0, 4)} brief empty="No open deadlines." />
+          {(openDeadlines.length > 4 || reminders > 0) && (
             <p className="more">
               <a href={href('deadlines')}>All {openDeadlines.length} open deadlines</a>
+              {reminders > 0 && `, with ${plural(reminders, 'reminder')} for today`}
             </p>
           )}
         </section>
@@ -135,7 +134,7 @@ export function DashboardPage({ route }: PageProps) {
         {state.activity.length ? (
           <DataTable
             label="Recent activity"
-            rows={state.activity.slice(0, 10)}
+            rows={state.activity.slice(0, 5)}
             rowKey={(item) => item.id}
             columns={[
               { head: 'When', nowrap: true, phone: 'end', cell: (item) => formatDateTime(item.at) },

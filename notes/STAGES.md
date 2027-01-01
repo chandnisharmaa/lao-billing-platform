@@ -139,3 +139,11 @@ Built ahead of log review because every check cites it.
   hidden radio buttons widened the log review page on a phone.
 - **Incomplete:** the policies give a contact email but no business name, and no lawyer has reviewed them. Owed is not in the App Store. It has not been tested on a real phone, in Safari or in Firefox.
   The old typeface package is still listed in `package.json` but is no longer used or shipped.
+
+## Stage 12: Simpler pages
+
+- **Implemented:** one main button, **Try Owed**, in the header, beside the headline and at the end;
+  about half the words on the website, with one idea and one picture in each section; a shorter
+  dashboard that no longer lists the same deadline twice.
+- **Moved, not lost:** details cut from the website (scanned files, GitHub's visitor logs, licences)
+  are still in the app, the privacy policy and the terms.

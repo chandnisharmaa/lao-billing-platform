@@ -6,7 +6,7 @@ export interface PreviewEntry {
   date: string;
   description: string;
   hours: string;
-  flag?: {
+  flag: {
     level: FindingLevel;
     short: string;
     why: string;
@@ -23,12 +23,6 @@ export interface PreviewEntry {
  */
 export const previewLog: PreviewEntry[] = [
   {
-    id: 'p1',
-    date: '2026-03-04',
-    description: 'Prepare motion record for interim support motion',
-    hours: '0.4',
-  },
-  {
     id: 'p2',
     date: '2026-03-09',
     description: 'Letter to counsel',
@@ -36,7 +30,7 @@ export const previewLog: PreviewEntry[] = [
     flag: {
       level: 'concern',
       short: 'Vague description',
-      why: 'LAO gives “letter to counsel” as an example of a description that isn’t enough. It also wants an explanation when a letter takes more than 0.1 hours (six minutes).',
+      why: 'LAO uses “letter to counsel” as an example of an entry that’s too vague. It also wants a reason when a letter takes more than six minutes.',
       suggestion:
         'Letter to counsel; [fill in: which counsel or party], re [fill in: what it dealt with]',
       reference: 'Billing tips for family lawyers, “When you submit a bill”',
@@ -52,7 +46,7 @@ export const previewLog: PreviewEntry[] = [
     flag: {
       level: 'conflict',
       short: 'Times missing',
-      why: 'Any service that takes half an hour or longer needs a start and end time. This entry has neither.',
+      why: 'Anything that takes half an hour or longer needs a start and end time.',
       suggestion: 'Add the start and end time from your own records. Owed won’t guess them for you.',
       reference: 'Legal Aid Services Rules, s. 63(1)(a)(iii)',
       href: LAO.rules,
@@ -67,7 +61,7 @@ export const previewLog: PreviewEntry[] = [
     flag: {
       level: 'conflict',
       short: 'Voicemail',
-      why: 'LAO tells family lawyers not to bill for voicemail messages, sent or received, or for calls nobody answered.',
+      why: 'LAO tells family lawyers not to bill for voicemail messages, sent or received.',
       suggestion: 'Leave it off the bill. If someone did answer, say so and keep it.',
       reference: 'Billing tips for family lawyers, “Do not bill for”',
       href: LAO.familyTips,

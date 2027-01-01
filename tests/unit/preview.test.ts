@@ -8,10 +8,6 @@ describe('the marketing preview', () => {
     const book = new RuleBook();
     for (const entry of previewLog) {
       const flags = flagsOn([{ date: entry.date, description: entry.description, hours: Number(entry.hours) }]);
-      if (!entry.flag) {
-        expect(flags, entry.description).toEqual([]);
-        continue;
-      }
       const real = flags[0]!;
       expect(flags, entry.description).toHaveLength(1);
       expect(real.level).toBe(entry.flag.level);

@@ -8,7 +8,11 @@ test('tells the story in order and leads to the workspace', async ({ page }) => 
   const headings = await page.locator('main h2').allTextContents();
   expect(headings).toHaveLength(6);
   await expect(page.locator('main > section')).toHaveCount(7);
-  await page.getByRole('link', { name: 'Explore the platform' }).first().click();
+  // The same button in the header, beside the headline and at the end.
+  const tries = page.getByRole('link', { name: 'Try Owed' });
+  await expect(tries).toHaveCount(3);
+  await expect(page.locator('.site-header').getByRole('link', { name: 'Try Owed' })).toBeVisible();
+  await page.locator('.hero').getByRole('link', { name: 'Try Owed' }).click();
   await expect(page).toHaveURL(/\/workspace\//);
   await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
   expect(errors).toEqual([]);
@@ -45,8 +49,8 @@ test('never shows content and then takes it away', async ({ page }) => {
 
 test('moves only opacity and position, and never makes body text wait', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.sheet').scrollIntoViewIfNeeded();
-  const note = page.locator('.sheet-note').nth(1);
+  await page.locator('.entries-plain').scrollIntoViewIfNeeded();
+  const note = page.locator('.entry-note').nth(1);
   await expect(note).toHaveClass(/is-in/);
   const style = await note.evaluate((el) => {
     const s = getComputedStyle(el);
@@ -63,20 +67,20 @@ test('explains what 0.4 hours means, in minutes and dollars', async ({ page }) =
   const answer = page.locator('.dial output');
   await expect(answer).toContainText('24 minutes');
   await expect(answer).toContainText('$50.54');
-  const slider = page.getByRole('slider', { name: 'Drag to try another amount' });
+  const slider = page.getByRole('slider', { name: 'Hours' });
   await expect(slider).toBeInViewport();
   await slider.focus();
   await page.keyboard.press('ArrowRight');
-  await expect(answer).toContainText('0.5 hours is30 minutes');
+  await expect(answer).toContainText('30 minutes');
   await expect(slider).toHaveAttribute('aria-valuetext', '0.5 hours, 30 minutes, $63.18');
   await expect(page.locator('.dial .is-on')).toHaveCount(5);
   await page.keyboard.press('End');
-  await expect(answer).toContainText('1.0 hour is1 hour$126.35');
+  await expect(answer).toContainText('1 hour$126.35');
 });
 
 test('the sample data link opens a filled app, and leaves existing work alone', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Look around with sample data' }).first().click();
+  await page.getByRole('link', { name: 'Look around with sample data' }).click();
   await expect(page.getByText('You’re looking at demonstration data.')).toBeVisible();
   await expect(page).toHaveURL(/#\/dashboard$/);
   await page.goto(workspace('settings'));
@@ -102,8 +106,8 @@ test('the log preview and deadline calculator respond', async ({ page }) => {
   await expect(page.locator('.preview-note')).toContainText('not to bill for voicemail messages');
   await expect(page.locator('.preview-note')).toBeInViewport();
   await page.getByLabel('Certificate issue date').fill('2013-02-05');
-  await expect(page.locator('.deadlines-answer')).toContainText('August 5, 2014');
-  await expect(page.locator('.deadlines-answer')).toContainText('August 5, 2016');
+  await expect(page.locator('.due')).toContainText('August 5, 2014');
+  await expect(page.locator('.due')).toContainText('August 5, 2016');
   await page.getByLabel('Certificate issue date').fill('');
   await expect(page.getByText('Enter a full date to see the deadlines.')).toBeVisible();
 });
@@ -113,7 +117,7 @@ for (const width of [320, 390, 768, 1024, 1440, 1920])
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
     expect(await overflow(page)).toBe(0);
-    await expect(page.getByRole('link', { name: 'Explore the platform' }).first()).toBeInViewport();
+    await expect(page.locator('.hero').getByRole('link', { name: 'Try Owed' })).toBeInViewport();
   });
 
 test('keeps to plain claims', async ({ page }) => {

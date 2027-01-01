@@ -5,7 +5,7 @@ import { loadDemo, workspace } from './helpers';
 test('the footer reaches every policy, and the policies read without scripts', async ({ page, browser }) => {
   await page.goto('/');
   const footer = page.getByRole('navigation', { name: 'Policies and help' });
-  for (const [name, heading] of [['Privacy', 'Privacy policy'], ['Terms', 'Terms of use'], ['Accessibility', 'Accessibility'], ['Cookies', 'Privacy policy']] as const) {
+  for (const [name, heading] of [['Privacy', 'Privacy policy'], ['Terms', 'Terms of use'], ['Accessibility', 'Accessibility'], ['Contact', 'Privacy policy']] as const) {
     await page.goto('/');
     await footer.getByRole('link', { name, exact: true }).click();
     await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();

@@ -1,5 +1,5 @@
 /**
- * Takes the phone screenshots shown on the website from the real app with its demonstration data.
+ * Takes the phone screenshot shown on the website from the real app with its demonstration data.
  * Build first (`npm run build`), then run `node scripts/make-shots.mjs`. Needs Python with Pillow.
  */
 import { spawnSync } from 'node:child_process';
@@ -26,10 +26,6 @@ const save = async (name) => {
 
 await page.goto(`${base}#/dashboard?demo=1`);
 await page.getByText('You’re looking at demonstration data.').waitFor();
-// The notice belongs in the app. In a picture of the app the website labels it instead.
-await page.addStyleTag({ content: '.demo-bar{display:none}' });
-await save('phone-home');
-
 await page.locator('.listing a[href*="#/logs/"]').first().click();
 await page.locator('.entries tr', { hasText: 'Letter to counsel' }).first().getByRole('button').click();
 await page.getByRole('button', { name: 'All entries' }).waitFor();

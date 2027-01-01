@@ -28,7 +28,7 @@ export function CaseLink({ id }: { id: string | null }) {
   );
 }
 
-export function DeadlineRows({ deadlines, showCase = true, empty }: { deadlines: Deadline[]; showCase?: boolean; empty: string }) {
+export function DeadlineRows({ deadlines, showCase = true, brief = false, empty }: { deadlines: Deadline[]; showCase?: boolean; /** Leaves out detail that the deadlines page shows. */ brief?: boolean; empty: string }) {
   const now = today();
   if (!deadlines.length) return <p className="muted">{empty}</p>;
   const rows = [...deadlines.filter((d) => !d.completedAt).sort(byDate), ...deadlines.filter((d) => d.completedAt).sort(byDate)];
@@ -51,7 +51,7 @@ export function DeadlineRows({ deadlines, showCase = true, empty }: { deadlines:
         <>
           {d.title}
           {d.isDemo && <DemoTag />}
-          {d.origin === 'official' && !d.confirmed && <span className="sub">Not checked against the certificate yet</span>}
+          {!brief && d.origin === 'official' && !d.confirmed && <span className="sub">Not checked against the certificate yet</span>}
         </>
       ),
     },
