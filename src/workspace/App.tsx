@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type ComponentType } from 'react';
+import { useEffect, useRef, type ComponentType } from 'react';
 import { Wordmark } from '../components/Wordmark';
 import { Notice } from '../components/ui';
 import { BRAND } from '../config/brand';
 import { useAppState } from '../persistence/useStore';
+import { isInstalled } from './install';
 import { CasesPage } from './pages/CasesPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { DeadlinesPage } from './pages/DeadlinesPage';
@@ -11,6 +12,7 @@ import { RequestsPage } from './pages/RequestsPage';
 import { RulesPage } from './pages/RulesPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { href, useRoute, type Route } from './router';
+import { TabBar } from './TabBar';
 
 export interface PageProps {
   route: Route;
@@ -35,13 +37,11 @@ const NAV: NavItem[] = [
 export function App() {
   const state = useAppState();
   const route = useRoute();
-  const [menuOpen, setMenuOpen] = useState(false);
   const main = useRef<HTMLElement>(null);
   const firstRender = useRef(true);
   const item = NAV.find((n) => n.page === route.page);
 
   useEffect(() => {
-    setMenuOpen(false);
     document.title = `${item?.label ?? 'Not found'} | ${BRAND.name}`;
     if (firstRender.current) {
       firstRender.current = false;
@@ -69,41 +69,34 @@ export function App() {
       </a>
       <header className="side">
         <div className="side-top">
-          <Wordmark href="../" />
-          <button
-            type="button"
-            className="btn btn-small menu-button"
-            aria-expanded={menuOpen}
-            aria-controls="workspace-nav"
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            {menuOpen ? 'Close menu' : 'Menu'}
-          </button>
+          <Wordmark href={isInstalled() ? href('dashboard') : '../'} />
         </div>
-        <nav id="workspace-nav" aria-label="Workspace" className={menuOpen ? 'is-open' : undefined}>
+        <nav aria-label="Workspace">
           <ul>
             {NAV.map((n) => (
               <li key={n.page}>
-                <a href={href(n.page)} aria-current={n.page === route.page ? 'page' : undefined} onClick={() => setMenuOpen(false)}>
+                <a href={href(n.page)} aria-current={n.page === route.page ? 'page' : undefined}>
                   {n.label}
                 </a>
               </li>
             ))}
           </ul>
         </nav>
-        <p className="side-note">Saved in this browser only. {BRAND.independence}</p>
+        <p className="side-note">
+          Saved on this device only. {BRAND.independence} <a href="../privacy/">Privacy</a> <a href="../terms/">Terms</a>
+        </p>
       </header>
       <main id="main" ref={main} tabIndex={-1}>
         {hasDemo && (
           <p className="demo-bar">
-            <strong>Demonstration data is loaded.</strong> Records marked “Demonstration” are invented examples, not real
-            files or LAO information. <a href={href('settings')}>Remove them in Settings</a>
+            <strong>You’re looking at demonstration data.</strong> Anything marked “Demonstration” is made up.{' '}
+            <a href={href('settings')}>Remove it in Settings</a>
           </p>
         )}
         {state.status === 'unavailable' && (
-          <Notice tone="error" title="This browser is not allowing local storage">
-            You can still use the workspace, but nothing will be kept when you close this tab. A private window or a strict
-            site-data setting is the usual cause.
+          <Notice tone="error" title="This browser isn’t letting Owed save anything">
+            You can still use it, but your work will be gone when you close the tab. This usually means a private window, or a
+            setting that blocks site data.
           </Notice>
         )}
         {state.saveError && (
@@ -121,11 +114,12 @@ export function App() {
           <>
             <h1>Page not found</h1>
             <p>
-              That address doesn’t match anything in the workspace. <a href={href('dashboard')}>Go to the dashboard</a>
+              There’s nothing at that address. <a href={href('dashboard')}>Go to the dashboard</a>
             </p>
           </>
         )}
       </main>
+      <TabBar page={route.page} />
     </div>
   );
 }

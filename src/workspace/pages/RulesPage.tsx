@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { RuleStatus, SourceLink } from '../../components/Citation';
+import { DataTable } from '../../components/DataTable';
 import { DateInput, NumberInput } from '../../components/inputs';
 import { ConfirmButton, ExternalLink, Field, Notice } from '../../components/ui';
 import { formatDate, today } from '../../deadlines/dates';
@@ -55,7 +56,7 @@ function RuleList({ rules }: { rules: BookRule[] }) {
     <>
       <PageHeader
         title="LAO Billing Rules"
-        intro="The built-in rules were read in the official LAO sources they link to, on the date shown. They are working summaries, not the rules themselves. Open the source before relying on one."
+        intro="Every rule here comes from an LAO document and links to the page it was found on. These are summaries, so open the source before you rely on one."
         actions={
           <a className="btn" href={href('rules', 'new')}>
             Add a rule
@@ -64,7 +65,7 @@ function RuleList({ rules }: { rules: BookRule[] }) {
       />
       {due > 0 && (
         <Notice tone="caution" title={`${plural(due, 'rule is', 'rules are')} due for another look`}>
-          They were last checked more than {plural(settings.ruleRecheckMonths, 'month')} ago. LAO may have changed them since.
+          Nobody has checked them in {plural(settings.ruleRecheckMonths, 'month')}, and LAO may have changed something.
         </Notice>
       )}
       <div className="toolbar" role="search">
@@ -106,48 +107,32 @@ function RuleList({ rules }: { rules: BookRule[] }) {
       <p className="muted" role="status">
         {plural(found.length, 'rule')}
       </p>
-      <div className="table-wrap" tabIndex={0} role="region" aria-label="Rules">
-        <table className="data rules-table">
-          <thead>
-            <tr>
-              <th scope="col">Rule</th>
-              <th scope="col">Topic</th>
-              <th scope="col">Source</th>
-              <th scope="col">Last checked</th>
-              <th scope="col">Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {found.map((rule) => (
-              <tr key={rule.id}>
-                <th scope="row">
-                  <a href={href('rules', rule.id)}>{rule.name}</a>
-                  <span className="sub">
-                    {rule.areas.map((a) => AREA_LABEL[a]).join(', ')}
-                    {rule.origin === 'custom' && '. Added by you'}
-                    {rule.edited && '. Changed by you'}
-                  </span>
-                </th>
-                <td>{CATEGORY_LABEL[rule.category]}</td>
-                <td>
-                  <SourceLink rule={rule} />
-                </td>
-                <td className="nowrap">{formatDate(rule.lastVerified, 'short') || <span className="muted">Never</span>}</td>
-                <td>
-                  <RuleStatus rule={rule} />
-                </td>
-              </tr>
-            ))}
-            {found.length === 0 && (
-              <tr>
-                <td colSpan={5} className="muted">
-                  No rule matches. Try fewer words, or a different topic.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+      <DataTable
+        label="Rules"
+        rows={found}
+        rowKey={(rule) => rule.id}
+        empty="No rule matches. Try fewer words, or a different topic."
+        columns={[
+          {
+            head: 'Rule',
+            title: true,
+            cell: (rule) => (
+              <>
+                <a href={href('rules', rule.id)}>{rule.name}</a>
+                <span className="sub">
+                  {rule.areas.map((a) => AREA_LABEL[a]).join(', ')}
+                  {rule.origin === 'custom' && '. Added by you'}
+                  {rule.edited && '. Changed by you'}
+                </span>
+              </>
+            ),
+          },
+          { head: 'Topic', phone: 'hide', cell: (rule) => CATEGORY_LABEL[rule.category] },
+          { head: 'Source', cell: (rule) => <SourceLink rule={rule} /> },
+          { head: 'Last checked', nowrap: true, phone: 'hide', cell: (rule) => formatDate(rule.lastVerified, 'short') || <span className="muted">Never</span> },
+          { head: 'Status', cell: (rule) => <RuleStatus rule={rule} /> },
+        ]}
+      />
     </>
   );
 }
@@ -283,8 +268,8 @@ function RuleDetail({ rule }: { rule: BookRule }) {
         </dl>
       </section>
       <section className="block">
-        <h2>Keep it current</h2>
-        <p className="fieldset-hint">Open the source, compare the wording, then record what you found. Log reviews follow your changes straight away.</p>
+        <h2>Is it still right?</h2>
+        <p className="fieldset-hint">Open the source and compare the wording, then record what you found. Your log reviews pick up the change right away.</p>
         <div className="form-actions">
           <button
             type="button"

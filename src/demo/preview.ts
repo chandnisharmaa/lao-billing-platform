@@ -36,7 +36,7 @@ export const previewLog: PreviewEntry[] = [
     flag: {
       level: 'concern',
       short: 'Vague description',
-      why: 'LAO names “letter to counsel” as an example of a description that is insufficient. LAO also asks for an explanation when a letter takes more than 0.1 hours.',
+      why: 'LAO gives “letter to counsel” as an example of a description that isn’t enough. It also wants an explanation when a letter takes more than 0.1 hours (six minutes).',
       suggestion:
         'Letter to counsel; [fill in: which counsel or party], re [fill in: what it dealt with]',
       reference: 'Billing tips for family lawyers, “When you submit a bill”',
@@ -52,8 +52,8 @@ export const previewLog: PreviewEntry[] = [
     flag: {
       level: 'conflict',
       short: 'Times missing',
-      why: 'Services of half an hour or more need a start and end time in the detailed account. This entry has neither.',
-      suggestion: 'Add the start and end time from your own records. The tool will not estimate them for you.',
+      why: 'Any service that takes half an hour or longer needs a start and end time. This entry has neither.',
+      suggestion: 'Add the start and end time from your own records. Owed won’t guess them for you.',
       reference: 'Legal Aid Services Rules, s. 63(1)(a)(iii)',
       href: LAO.rules,
       confidence: 'high',
@@ -67,8 +67,8 @@ export const previewLog: PreviewEntry[] = [
     flag: {
       level: 'conflict',
       short: 'Voicemail',
-      why: 'LAO’s billing tips tell family lawyers not to bill for voicemail messages, sent or received, or for unanswered calls.',
-      suggestion: 'Leave this entry out of the account, or override the flag if the call was answered and say so.',
+      why: 'LAO tells family lawyers not to bill for voicemail messages, sent or received, or for calls nobody answered.',
+      suggestion: 'Leave it off the bill. If someone did answer, say so and keep it.',
       reference: 'Billing tips for family lawyers, “Do not bill for”',
       href: LAO.familyTips,
       confidence: 'high',

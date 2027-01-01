@@ -1,20 +1,14 @@
 import { BRAND } from '../config/brand';
 
-/** Ten ticks, one marked: a tenth of an hour, the unit LAO dockets are kept in. */
-export function TenthMark({ size = 26, tone = 'dark' }: { size?: number; tone?: 'dark' | 'light' }) {
-  const line = tone === 'dark' ? '#14253f' : '#ffffff';
-  const mark = tone === 'dark' ? '#8a5710' : '#e0b56c';
+/** A 36 degree piece of the ring, from twelve o'clock. */
+const TENTH = 'M32 1.5A30.5 30.5 0 0 1 49.93 7.32L41.99 18.25A17 17 0 0 0 32 15Z';
+
+/** The O is an hour. The red part is a tenth of it: six minutes, the smallest amount a lawyer bills. */
+export function OwedMark({ size = 24, tone = 'dark' }: { size?: number; tone?: 'dark' | 'light' }) {
   return (
-    <svg width={size} height={size * 0.62} viewBox="0 0 42 26" aria-hidden="true">
-      <path d="M1 24.5h40" stroke={line} strokeWidth="2" />
-      {Array.from({ length: 11 }, (_, i) => {
-        const x = 1 + i * 4;
-        const tall = i === 0 || i === 10;
-        return i === 1 ? null : (
-          <path key={i} d={`M${x} 24V${tall ? 6 : i === 5 ? 11 : 16}`} stroke={line} strokeWidth="1.6" />
-        );
-      })}
-      <path d="M5 24V2" stroke={mark} strokeWidth="2.6" />
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+      <circle cx="32" cy="32" r="23" fill="none" stroke={tone === 'dark' ? '#0f2440' : '#ffffff'} strokeWidth="13" />
+      <path d={TENTH} fill={tone === 'dark' ? '#bb2518' : '#ff7a6b'} stroke={tone === 'dark' ? '#ffffff' : '#0f2440'} strokeWidth="2.5" />
     </svg>
   );
 }
@@ -22,7 +16,7 @@ export function TenthMark({ size = 26, tone = 'dark' }: { size?: number; tone?: 
 export function Wordmark({ href, tone = 'dark' }: { href: string; tone?: 'dark' | 'light' }) {
   return (
     <a className="wordmark" href={href} style={tone === 'light' ? { color: '#fff' } : undefined}>
-      <TenthMark tone={tone} />
+      <OwedMark tone={tone} />
       {BRAND.name}
     </a>
   );

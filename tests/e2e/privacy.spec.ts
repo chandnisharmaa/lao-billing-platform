@@ -100,7 +100,7 @@ test('a backup made here restores in a fresh browser', async ({ page, browser })
   const other = await (await browser.newContext()).newPage();
   await other.goto(new URL(workspace('settings'), page.url()).href);
   await other.locator('#backup-file').setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{}') });
-  await expect(other.getByRole('alert')).toContainText('not a backup made by this workspace');
+  await expect(other.getByRole('alert')).toContainText('isn’t an Owed backup');
   await other.locator('#backup-file').setInputFiles(file);
   await expect(other.getByText('Restore this backup?')).toBeVisible();
   await other.getByRole('button', { name: 'Restore', exact: true }).click();

@@ -67,7 +67,7 @@ export function FlagCard({
   const body = (
     <>
       <dl>
-        <dt>Why it could cause a billing problem</dt>
+        <dt>Why it could be a problem</dt>
         <dd>{finding.why}</dd>
         {relatedEntries.length > 0 && (
           <>
@@ -121,7 +121,7 @@ export function FlagCard({
             change(override(log, finding, reason));
           }}
         >
-          <Field label="Why is this entry right as it stands?" hint="Kept in your review record. It is not added to the docket." error={tried && !reason.trim() ? 'Enter a short reason.' : null}>
+          <Field label="Why is this entry fine as it is?" hint="Saved in your review record. It isn’t added to the docket." error={tried && !reason.trim() ? 'Enter a short reason.' : null}>
             {(p) => <input {...p} type="text" autoFocus value={reason} onChange={(e) => setReason(e.target.value)} />}
           </Field>
           <div className="flag-actions">

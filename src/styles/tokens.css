@@ -1,34 +1,38 @@
-/* Visual tokens shared by the marketing page and the workspace. */
+/* Visual tokens shared by the website, the app and the policy pages. */
 :root {
   --paper: #ffffff;
-  --wash: #f7f5f0;
-  --wash-deep: #efece4;
-  --line: #dcd9d0;
-  --line-strong: #b4b1a7;
+  --wash: #f3f6fa;
+  --wash-deep: #e6ecf3;
+  --line: #d9e0e8;
+  --line-strong: #a9b5c2;
 
-  --navy: #14253f;
-  --navy-deep: #0e1b30;
-  --ink: #23282f;
-  --ink-2: #545b65;
-  --blue: #3a5a80;
-  --blue-line: #b9c7d7;
-  --blue-wash: #ebf0f5;
+  --navy: #0f2440;
+  --navy-deep: #0a1a30;
+  --ink: #1b2430;
+  --ink-2: #505d6b;
+  --blue: #1f5a96;
+  --blue-line: #b3c8de;
+  --blue-wash: #e9f1f9;
 
-  /* The one accent: the ink of a margin note. */
-  --accent: #8a5710;
-  --accent-line: #d9b780;
-  --accent-wash: #f8f0e1;
+  /* The one accent: red ink. It marks what is owed and what needs fixing. */
+  --red: #bb2518;
+  --conflict: var(--red);
+  --conflict-line: #e3aaa4;
+  --conflict-wash: #fdefed;
 
-  /* Functional status colours. Always paired with a shape and a word. */
-  --conflict: #8b2e25;
-  --conflict-line: #d9a8a1;
-  --conflict-wash: #f8ecea;
-  --done: #2c5a47;
-  --done-wash: #e9f1ed;
+  /* Status colours inside the app. Always paired with a shape and a word. */
+  --accent: #865100;
+  --accent-line: #dcb765;
+  --accent-wash: #fff6df;
+  --done: #1d6444;
+  --done-wash: #e9f4ee;
 
-  --serif: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
-  --sans: 'Public Sans Variable', 'Segoe UI', Helvetica, Arial, sans-serif;
+  /* Yellow highlighter, for blanks that still need filling in. */
+  --highlight: #ffee9c;
 
-  --radius: 2px;
+  --sans: 'Instrument Sans Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --letter: 'Source Serif 4 Variable', Georgia, 'Times New Roman', serif;
+
+  --radius: 5px;
   --focus: 0 0 0 2px var(--paper), 0 0 0 4px var(--blue);
 }

@@ -47,7 +47,7 @@ export function LogsPage({ route }: PageProps) {
       setProblem(
         error instanceof DocumentError
           ? { title: error.title, message: error.message }
-          : { title: 'This file could not be read', message: 'Something in it was not expected. Try saving it again as PDF, .docx, .xlsx or CSV.' },
+          : { title: 'This file could not be read', message: 'Try saving it again as a PDF, .docx, .xlsx or CSV file.' },
       );
     } finally {
       setReading(null);
@@ -60,7 +60,7 @@ export function LogsPage({ route }: PageProps) {
     <>
       <PageHeader
         title="Review Work Log"
-        intro="Upload a log to lay it out as a table and check it against LAO’s published rules. The file is read in this browser and is never changed."
+        intro="Upload a log and Owed will check every entry against LAO’s rules. Your file isn’t changed, and it stays on this device."
       />
       {problem && (
         <Notice tone="error" title={problem.title}>
@@ -70,7 +70,7 @@ export function LogsPage({ route }: PageProps) {
       <Upload onFile={(file) => void open(file)} reading={reading} />
       <section className="block">
         <h2>Your logs</h2>
-        {logs.length ? <LogRows logs={logs} empty="" /> : <EmptyState title="No logs yet">Upload one above to start.</EmptyState>}
+        {logs.length ? <LogRows logs={logs} empty="" /> : <EmptyState title="No logs yet">Upload one above to get started.</EmptyState>}
       </section>
     </>
   );
@@ -115,8 +115,8 @@ function Upload({ onFile, reading }: { onFile: (file: File) => void; reading: st
           <span role="status">Reading {reading}…</span>
         ) : (
           <>
-            or drop it here. PDF, Word (.docx), Excel (.xlsx) or CSV, up to 25 MB.
-            <span className="sub">Scanned PDFs are pictures of text and can’t be read.</span>
+            or drop it here. PDF, Word (.docx), Excel (.xlsx) and CSV all work, up to 25 MB.
+            <span className="sub">Scanned PDFs won’t work, because they’re pictures of the page.</span>
           </>
         )}
       </p>

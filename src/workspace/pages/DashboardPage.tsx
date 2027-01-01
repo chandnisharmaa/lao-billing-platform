@@ -1,5 +1,7 @@
+import { useEffect } from 'react';
 import { useOpenFlags } from '../../analysis/useReviews';
 import { attentionFor, linksFor } from '../../cases/cases';
+import { DataTable } from '../../components/DataTable';
 import { EmptyState, Notice } from '../../components/ui';
 import { formatDateTime, today } from '../../deadlines/dates';
 import { loadDemo } from '../../demo/demo';
@@ -9,10 +11,10 @@ import { inProgress } from '../../requests/status';
 import type { PageProps } from '../App';
 import { PageHeader } from '../PageHeader';
 import { plural } from '../format';
-import { href } from '../router';
+import { go, href } from '../router';
 import { DeadlineRows, LogRows, RequestRows } from '../tables';
 
-export function DashboardPage(_: PageProps) {
+export function DashboardPage({ route }: PageProps) {
   const state = useAppState();
   const now = today();
   const flags = useOpenFlags();
@@ -29,34 +31,42 @@ export function DashboardPage(_: PageProps) {
   const issues = waiting.reduce((n, l) => n + (flags.get(l.id)?.conflict ?? 0) + (flags.get(l.id)?.concern ?? 0), 0);
   const isEmpty = !state.cases.length && !state.logs.length && !state.requests.length && !state.deadlines.length;
 
+  // The website's "see it with sample data" link. It never touches work that is already here.
+  const wantsDemo = route.query.get('demo') === '1';
+  useEffect(() => {
+    if (!wantsDemo) return;
+    if (isEmpty) void loadDemo();
+    go(href('dashboard'));
+  }, [wantsDemo, isEmpty]);
+
   if (isEmpty)
     return (
       <>
         <PageHeader title="Dashboard" />
         <EmptyState title="Nothing here yet">
-          <p>Everything you add is saved in this browser and nowhere else.</p>
-          <p>
+          <p>Start with a log you were about to bill. Whatever you add is saved on this device and nowhere else.</p>
+          <p className="button-row">
             <a className="btn btn-primary" href={href('logs')}>
               Upload a work log
-            </a>{' '}
+            </a>
             <a className="btn" href={href('cases', 'new')}>
               Add a case
-            </a>{' '}
+            </a>
             <button type="button" className="btn" onClick={() => void loadDemo()}>
               Load demonstration data
             </button>
           </p>
-          <p className="muted">The demonstration holds three invented cases. You can remove it in Settings.</p>
+          <p className="muted">The demonstration is three made-up cases. You can remove them in Settings.</p>
         </EmptyState>
       </>
     );
 
   const figures: [string, number, string][] = [
-    ['Cases tracked', activeCases.length, href('cases')],
-    ['Logs awaiting review', waiting.length, href('logs')],
-    ['Potential issues to look at', issues, href('logs')],
-    ['Requests in progress', requests.length, href('requests')],
-    ['Deadlines due or overdue', pressing.length, href('deadlines')],
+    ['Open cases', activeCases.length, href('cases')],
+    ['Logs to review', waiting.length, href('logs')],
+    ['Possible issues', issues, href('logs')],
+    ['Hours requests', requests.length, href('requests')],
+    ['Deadlines due or late', pressing.length, href('deadlines')],
   ];
 
   return (
@@ -90,62 +100,50 @@ export function DashboardPage(_: PageProps) {
         <section className="block">
           <h2>Cases needing attention</h2>
           {attention.length ? (
-            <div className="table-wrap" tabIndex={0} role="region" aria-label="Cases needing attention">
-              <table className="data">
-                <thead>
-                  <tr>
-                    <th scope="col">Case</th>
-                    <th scope="col">Reason</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {attention.slice(0, 8).map((item) => (
-                    <tr key={item.caseId + item.text}>
-                      <th scope="row">
-                        <a className="reference-link" href={href('cases', item.caseId)}>{item.reference}</a>
-                      </th>
-                      <td className={`attention-${item.severity}`}>{item.text}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <DataTable
+              label="Cases needing attention"
+              rows={attention.slice(0, 8)}
+              rowKey={(item) => item.caseId + item.text}
+              columns={[
+                {
+                  head: 'Case',
+                  title: true,
+                  cell: (item) => (
+                    <a className="reference-link" href={href('cases', item.caseId)}>
+                      {item.reference}
+                    </a>
+                  ),
+                },
+                { head: 'Why', cell: (item) => <span className={`attention-${item.severity}`}>{item.text}</span> },
+              ]}
+            />
           ) : (
-            <p className="muted">No case needs attention today.</p>
+            <p className="muted">Nothing needs attention today.</p>
           )}
         </section>
       </div>
       <section className="block">
-        <h2>Logs awaiting review</h2>
-        <LogRows logs={waiting} empty="No logs are waiting." />
+        <h2>Logs to review</h2>
+        <LogRows logs={waiting} empty="No logs to review." />
       </section>
       <section className="block">
-        <h2>Requests in progress</h2>
-        <RequestRows requests={requests} empty="No requests in progress." />
+        <h2>Hours requests</h2>
+        <RequestRows requests={requests} empty="No requests on the go." />
       </section>
       <section className="block">
         <h2>Recent activity</h2>
         {state.activity.length ? (
-          <div className="table-wrap" tabIndex={0} role="region" aria-label="Recent activity">
-            <table className="data">
-              <thead>
-                <tr>
-                  <th scope="col">When</th>
-                  <th scope="col">What</th>
-                </tr>
-              </thead>
-              <tbody>
-                {state.activity.slice(0, 10).map((a) => (
-                  <tr key={a.id}>
-                    <td className="nowrap">{formatDateTime(a.at)}</td>
-                    <td>{a.link ? <a href={a.link}>{a.text}</a> : a.text}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            label="Recent activity"
+            rows={state.activity.slice(0, 10)}
+            rowKey={(item) => item.id}
+            columns={[
+              { head: 'When', nowrap: true, phone: 'end', cell: (item) => formatDateTime(item.at) },
+              { head: 'What', title: true, cell: (item) => (item.link ? <a href={item.link}>{item.text}</a> : item.text) },
+            ]}
+          />
         ) : (
-          <p className="muted">No activity recorded yet.</p>
+          <p className="muted">Nothing yet.</p>
         )}
       </section>
     </>

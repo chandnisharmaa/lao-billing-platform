@@ -62,7 +62,7 @@ export function ImportStep({ file, caseId, onCancel }: { file: LoadedFile; caseI
           <>
             {file.name}, {KIND_LABEL[file.doc.kind]}, {formatBytes(file.bytes.length)}
             {file.doc.pageCount ? `, ${plural(file.doc.pageCount, 'page')}` : ''}. Compare the table below with your
-            document before saving.
+            document before you save it.
           </>
         }
       />
@@ -74,7 +74,7 @@ export function ImportStep({ file, caseId, onCancel }: { file: LoadedFile; caseI
 
       {questions && (
         <section className="block questions">
-          <h2>Settle these first</h2>
+          <h2>Check these first</h2>
           <div className="field-grid">
             {reading.ambiguousDates > 0 && (
               <Field
@@ -100,7 +100,7 @@ export function ImportStep({ file, caseId, onCancel }: { file: LoadedFile; caseI
               <input type="checkbox" checked={options.repeatDates} onChange={(e) => set({ repeatDates: e.target.checked })} />
               <span>
                 {plural(reading.blankDates, 'row')} left the date blank. Use the date from the row above.
-                <span className="sub">Leave this off if a blank means the date is missing. Those entries will be flagged.</span>
+                <span className="sub">Leave this off if the date is really missing. Owed will flag those entries.</span>
               </span>
             </label>
           )}
@@ -161,7 +161,7 @@ export function ImportStep({ file, caseId, onCancel }: { file: LoadedFile; caseI
 
       {(reading.setAside.length > 0 || options.keepRows.length > 0) && (
         <section className="block">
-          <h2>Set aside ({reading.setAside.length})</h2>
+          <h2>Skipped lines ({reading.setAside.length})</h2>
           {options.keepRows.length > 0 && (
             <p className="fieldset-hint">
               {plural(options.keepRows.length, 'line')} moved into the entries.{' '}
@@ -170,7 +170,7 @@ export function ImportStep({ file, caseId, onCancel }: { file: LoadedFile; caseI
               </button>
             </p>
           )}
-          <p className="fieldset-hint">These lines did not look like entries. Tick any that are.</p>
+          <p className="fieldset-hint">These didn’t look like entries. Tick any that are.</p>
           <ul className="set-aside">
             {reading.setAside.slice(0, 100).map((row) => (
               <li key={row.key}>
@@ -241,7 +241,7 @@ export function ImportStep({ file, caseId, onCancel }: { file: LoadedFile; caseI
         <h2>Save the log</h2>
         <div className="field-grid">
           <Field label="Log name">{(p) => <input {...p} type="text" value={name} onChange={(e) => setName(e.target.value)} />}</Field>
-          <Field label="Case" hint="A linked case lets the review check certificate dates and hours.">
+          <Field label="Case" hint="Link a case and Owed can also check certificate dates and hours.">
             {(p) => (
               <select {...p} value={linkedCase} onChange={(e) => setLinkedCase(e.target.value)}>
                 <option value="">Not linked</option>

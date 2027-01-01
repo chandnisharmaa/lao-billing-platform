@@ -1,32 +1,24 @@
-import { step } from '../useReveal';
-
 export function Privacy() {
   return (
     <section className="privacy" id="privacy">
       <div className="wrap privacy-grid">
-        <h2 data-reveal>Your client’s file stays in your browser.</h2>
-        <div className="privacy-text">
-          <p data-reveal style={step(1)}>
-            Tenths reads, checks and stores your documents inside your own browser. There is no server receiving them, no
-            outside service analysing them, and no tracking on this site. The page is built so that your browser refuses to
-            send its data anywhere else.
+        <div>
+          <h2 data-reveal>Your client’s file stays with you</h2>
+          <p>
+            Owed opens your log in your browser and saves it on your device. It isn’t sent to us, to LAO or to an AI service. We
+            also set the page so your browser refuses to send anything to another site.
           </p>
-          <p data-reveal style={step(2)}>
-            You can delete one log, one case, or everything, whenever you like.
+          <p>
+            There’s no account, no cookies and no tracking. GitHub hosts the site and records the IP addresses of visitors, as
+            most hosts do. Our <a href="./privacy/">privacy policy</a> explains all of it on one page.
           </p>
         </div>
         <div className="privacy-limits">
-          <h3 data-reveal>What that does not cover</h3>
+          <h3>What you still need to look after</h3>
           <ul>
-            <li data-reveal style={step(1)}>
-              Saved work is not encrypted by this tool. Anyone who can use your browser profile can open it.
-            </li>
-            <li data-reveal style={step(2)}>
-              Clearing your browser’s site data deletes your work. Keep a backup file; the workspace can make one.
-            </li>
-            <li data-reveal style={step(3)}>
-              Scanned PDFs are pictures of text and can’t be read here. You will be told when a file is one.
-            </li>
+            <li>Your saved work isn’t encrypted. Anyone who can use your browser can open it, so lock your device.</li>
+            <li>If you clear your browsing data, your work goes too. You can save a backup file in Settings.</li>
+            <li>You can delete one log, one case or everything, whenever you want.</li>
           </ul>
         </div>
       </div>

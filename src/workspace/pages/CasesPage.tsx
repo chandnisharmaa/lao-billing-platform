@@ -11,6 +11,7 @@ import {
   validateCase,
   type CaseErrors,
 } from '../../cases/cases';
+import { DataTable, type Column } from '../../components/DataTable';
 import { DateInput, NumberInput } from '../../components/inputs';
 import { DemoTag, EmptyState, Field, Notice } from '../../components/ui';
 import { formatDate, today } from '../../deadlines/dates';
@@ -56,12 +57,69 @@ function CaseList() {
       .sort((a, b) => a.reference.localeCompare(b.reference, 'en', { numeric: true }));
   }, [state.cases, filter, showClosed]);
   const closed = state.cases.filter((c) => c.status === 'closed').length;
+  const missing = <span className="muted">Not set</span>;
+  const columns: Column<CaseRecord>[] = [
+    {
+      head: 'Reference',
+      title: true,
+      cell: (c) => (
+        <>
+          <a className="reference-link" href={href('cases', c.id)}>
+            {c.reference}
+          </a>
+          {c.isDemo && <DemoTag />}
+          {c.status === 'closed' && <span className="sub">Closed</span>}
+        </>
+      ),
+    },
+    {
+      head: 'Matter',
+      cell: (c) => (
+        <>
+          {c.matterType}
+          <span className="sub">{PRACTICE_AREA_LABEL[c.area]}</span>
+        </>
+      ),
+    },
+    { head: 'Issued', nowrap: true, phone: 'hide', cell: (c) => formatDate(c.issueDate, 'short') || missing },
+    { head: 'Hours authorized', num: true, phone: 'label', cell: (c) => (c.authorizedHours === null ? missing : formatHours(c.authorizedHours)) },
+    { head: 'Hours used', num: true, phone: 'label', cell: (c) => (c.hoursUsed === null ? missing : formatHours(c.hoursUsed)) },
+    { head: 'Extra hours asked for', num: true, phone: 'hide', cell: (c) => formatHours(hoursRequested(linksFor(c.id, state).requests)) },
+    {
+      head: 'Next deadline',
+      phone: 'label',
+      cell: (c) => {
+        const next = linksFor(c.id, state).deadlines.filter((d) => !d.completedAt).sort(byDate)[0];
+        return next ? (
+          <>
+            {formatDate(next.date, 'short')}
+            <span className="sub">{next.title}</span>
+          </>
+        ) : (
+          <span className="muted">None</span>
+        );
+      },
+    },
+    {
+      head: 'Needs attention',
+      cell: (c) => {
+        const attention = attentionFor(c, linksFor(c.id, state), now);
+        if (!attention.length) return <span className="muted">Nothing needs attention</span>;
+        return (
+          <>
+            {attention[0]!.text}
+            {attention.length > 1 && <span className="sub">and {attention.length - 1} more</span>}
+          </>
+        );
+      },
+    },
+  ];
 
   return (
     <>
       <PageHeader
         title="Cases"
-        intro="One record per certificate. Logs, requests and deadlines can be linked to it."
+        intro="Add one case for each certificate. Then link its logs, hours requests and deadlines."
         actions={
           <a className="btn btn-primary" href={href('cases', 'new')}>
             Add a case
@@ -70,7 +128,7 @@ function CaseList() {
       />
       {state.cases.length === 0 ? (
         <EmptyState title="No cases yet">
-          <p>Add a case to calculate its billing deadlines and to check work logs against its certificate dates.</p>
+          <p>Once a case has its certificate dates, Owed can work out when its bills are due and check logs against it.</p>
         </EmptyState>
       ) : (
         <>
@@ -85,73 +143,13 @@ function CaseList() {
               </label>
             )}
           </div>
-          <div className="table-wrap" tabIndex={0} role="region" aria-label="Cases">
-            <table className="data">
-              <thead>
-                <tr>
-                  <th scope="col">Reference</th>
-                  <th scope="col">Matter</th>
-                  <th scope="col">Issued</th>
-                  <th scope="col" className="num">Authorized</th>
-                  <th scope="col" className="num">Used</th>
-                  <th scope="col" className="num">Requested</th>
-                  <th scope="col">Next deadline</th>
-                  <th scope="col">Needs attention</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((c) => {
-                  const links = linksFor(c.id, state);
-                  const next = links.deadlines.filter((d) => !d.completedAt).sort(byDate)[0];
-                  const attention = attentionFor(c, links, now);
-                  return (
-                    <tr key={c.id}>
-                      <th scope="row">
-                        <a className="reference-link" href={href('cases', c.id)}>{c.reference}</a>
-                        {c.isDemo && <DemoTag />}
-                        {c.status === 'closed' && <span className="sub">Closed</span>}
-                      </th>
-                      <td>
-                        {c.matterType}
-                        <span className="sub">{PRACTICE_AREA_LABEL[c.area]}</span>
-                      </td>
-                      <td className="nowrap">{formatDate(c.issueDate, 'short') || <span className="muted">Not set</span>}</td>
-                      <td className="num">{c.authorizedHours === null ? <span className="muted">Not set</span> : formatHours(c.authorizedHours)}</td>
-                      <td className="num">{c.hoursUsed === null ? <span className="muted">Not set</span> : formatHours(c.hoursUsed)}</td>
-                      <td className="num">{formatHours(hoursRequested(links.requests))}</td>
-                      <td>
-                        {next ? (
-                          <>
-                            <span className="nowrap">{formatDate(next.date, 'short')}</span>
-                            <span className="sub">{next.title}</span>
-                          </>
-                        ) : (
-                          <span className="muted">None recorded</span>
-                        )}
-                      </td>
-                      <td>
-                        {attention.length ? (
-                          <>
-                            {attention[0]!.text}
-                            {attention.length > 1 && <span className="sub">and {attention.length - 1} more</span>}
-                          </>
-                        ) : (
-                          <span className="muted">Nothing</span>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-                {rows.length === 0 && (
-                  <tr>
-                    <td colSpan={8} className="muted">
-                      No case matches that search.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            label="Cases"
+            rows={rows}
+            rowKey={(c) => c.id}
+            empty="No case matches that search."
+            columns={columns}
+          />
         </>
       )}
     </>
@@ -199,6 +197,7 @@ function CaseForm({ initial }: { initial: CaseRecord | null }) {
         )}
         <fieldset>
           <legend>File</legend>
+          <p className="fieldset-hint">Everything you type here is saved on this device only.</p>
           <div className="field-grid">
             <Field label="File reference" hint="Your own file number. Avoid client names." error={errors.reference}>
               {(p) => <input {...p} type="text" required value={draft.reference} onChange={(e) => set('reference', e.target.value)} />}
@@ -240,7 +239,7 @@ function CaseForm({ initial }: { initial: CaseRecord | null }) {
         </fieldset>
         <fieldset>
           <legend>Certificate</legend>
-          <p className="fieldset-hint">Copy these from the certificate’s cover page. The issue date sets the billing deadlines and which tariff applies.</p>
+          <p className="fieldset-hint">Copy these from the cover page of the certificate. The issue date decides when bills are due and which rates apply.</p>
           <div className="field-grid">
             <Field label="Certificate number (optional)">
               {(p) => <input {...p} type="text" value={draft.certificateNumber} onChange={(e) => set('certificateNumber', e.target.value)} />}
@@ -248,7 +247,7 @@ function CaseForm({ initial }: { initial: CaseRecord | null }) {
             <Field label="Issue date" error={errors.issueDate}>
               {(p) => <DateInput {...p} value={draft.issueDate} onChange={(v) => set('issueDate', v)} />}
             </Field>
-            <Field label="Effective date" hint="Coverage starts here, not on the acknowledgement." error={errors.effectiveDate}>
+            <Field label="Effective date" hint="The day LAO’s coverage starts." error={errors.effectiveDate}>
               {(p) => <DateInput {...p} value={draft.effectiveDate} onChange={(v) => set('effectiveDate', v)} />}
             </Field>
             <Field label="Date you acknowledged it" error={errors.acknowledgedDate}>

@@ -80,13 +80,18 @@ describe('backup', () => {
   });
 
   it('refuses files that are not backups', () => {
-    for (const bad of ['', 'not json', '[]', '{}', '{"format":"other","version":1}', '{"format":"tenths-backup","version":99}']) expect(() => readBackup(bad), bad).toThrow(BackupError);
+    for (const bad of ['', 'not json', '[]', '{}', '{"format":"other","version":1}', '{"format":"owed-backup","version":99}']) expect(() => readBackup(bad), bad).toThrow(BackupError);
+  });
+
+  it('still restores backups made under the earlier name', () => {
+    const { data } = readBackup(JSON.stringify({ format: 'tenths-backup', version: 1, cases: [{ id: 'a', reference: 'OLD-1' }] }));
+    expect(data.cases[0]!.reference).toBe('OLD-1');
   });
 
   it('checks every field and skips records that make no sense', () => {
     const { data, skipped } = readBackup(
       JSON.stringify({
-        format: 'tenths-backup',
+        format: 'owed-backup',
         version: 1,
         cases: [{ id: 'a', reference: 'A', issueDate: '2026-02-31', authorizedHours: 'lots', extra: { x: 1 }, travel: 'maybe' }, { id: 'b' }, 'nonsense'],
         deadlines: [{ id: 'd', title: 'Due', date: 'soon' }],

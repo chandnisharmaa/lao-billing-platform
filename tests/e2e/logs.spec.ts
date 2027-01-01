@@ -46,7 +46,7 @@ test('a full review: accept, fill, reject, override, edit, note, leave out, fini
   await voicemail.getByRole('button', { name: 'Override' }).click();
   await voicemail.getByRole('button', { name: 'Override flag' }).click();
   await expect(voicemail).toContainText('Enter a short reason.');
-  await voicemail.getByLabel(/Why is this entry right/).fill('The client picked up');
+  await voicemail.getByLabel(/Why is this entry fine/).fill('The client picked up');
   await voicemail.getByRole('button', { name: 'Override flag' }).click();
   await expect(page.getByRole('article', { name: 'Voicemail or unanswered call' })).toContainText('Reason: The client picked up');
   await page.getByRole('button', { name: 'Open entry 3' }).click();

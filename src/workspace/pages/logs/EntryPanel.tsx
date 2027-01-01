@@ -5,6 +5,7 @@ import { DateInput, NumberInput, useDraft } from '../../../components/inputs';
 import { Field, TextWithBlanks } from '../../../components/ui';
 import { formatDate } from '../../../deadlines/dates';
 import type { EntryFields, LogEntry, WorkLog } from '../../../domain/types';
+import { inMinutes } from '../../../rules/rates';
 import type { RuleBook } from '../../../rules/rulebook';
 import { formatAmount, formatTime } from '../../format';
 import { FlagCard } from './FlagCard';
@@ -18,7 +19,7 @@ function EntryFacts({ fields }: { fields: EntryFields }) {
           fields.date ? formatDate(fields.date) : fields.dateText || 'No date',
           fields.timekeeper,
           times,
-          fields.hours === null ? (fields.kind === 'service' ? fields.hoursText || 'No hours' : '') : /[a-z:]/i.test(fields.hoursText) ? fields.hoursText : `${fields.hours} hours`,
+          fields.hours === null ? (fields.kind === 'service' ? fields.hoursText || 'No hours' : '') : /[a-z:]/i.test(fields.hoursText) ? fields.hoursText : `${fields.hours} hours (${inMinutes(fields.hours)})`,
           formatAmount(fields.amount),
         ]
           .filter(Boolean)
@@ -120,7 +121,7 @@ export function EntryPanel({
         ))}
       </div>
 
-      <Field label="Your note on this entry" hint="For your own record. Not added to the docket.">
+      <Field label="Your note on this entry" hint="Only you see this. It isn’t added to the docket.">
         {(p) => <textarea {...p} {...note} rows={2} />}
       </Field>
     </section>
@@ -143,7 +144,7 @@ function EntryEditor({ fields, onSave, onCancel }: { fields: EntryFields; onSave
         onSave({ date, start, end, hours, timekeeper: timekeeper.trim(), description: description.trim(), amount, kind });
       }}
     >
-      <Field label="Description" hint="Only describe work that was done.">
+      <Field label="Description" hint="Only describe work you did.">
         {(p) => <textarea {...p} rows={4} value={draft.description} onChange={(e) => set({ description: e.target.value })} />}
       </Field>
       <div className="editor-grid">

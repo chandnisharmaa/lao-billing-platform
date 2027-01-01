@@ -33,7 +33,7 @@ export function RequestsPage({ route }: PageProps) {
     <>
       <PageHeader
         title="Additional Hours Requests"
-        intro="Answer questions about the file and get a structured draft in your own words. Gaps stay marked until you fill them."
+        intro="Answer some questions about the case and Owed puts your answers into a draft. Anything you skip is left as a yellow blank."
         actions={
           <button type="button" className="btn btn-primary" onClick={() => startRequest(null)}>
             Start a request
@@ -44,7 +44,7 @@ export function RequestsPage({ route }: PageProps) {
         <RequestRows requests={requests} empty="" />
       ) : (
         <EmptyState title="No requests yet">
-          <p>Start one here, or from a case so its certificate details carry over.</p>
+          <p>If you start from a case, its certificate details are filled in for you.</p>
         </EmptyState>
       )}
     </>

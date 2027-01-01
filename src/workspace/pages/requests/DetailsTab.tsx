@@ -115,7 +115,7 @@ export function DetailsTab({ request, change }: { request: HoursRequest; change:
 
       <fieldset>
         <legend>The case</legend>
-        <p className="fieldset-hint">Write as you would to LAO. Your sentences go into the draft unchanged.</p>
+        <p className="fieldset-hint">Write this the way you’d write it to LAO. Your sentences go into the draft as they are.</p>
         <LongAnswer label="Brief description of the case" value={a.narrative} onSave={(narrative) => set({ narrative })} />
         <LongAnswer label="Issues in dispute" rows={3} value={a.issues} onSave={(issues) => set({ issues })} />
         <LongAnswer label="Why the authorized hours were not enough" value={a.whyInsufficient} onSave={(whyInsufficient) => set({ whyInsufficient })} />
@@ -201,7 +201,7 @@ export function DetailsTab({ request, change }: { request: HoursRequest; change:
 
       <fieldset>
         <legend>Work remaining</legend>
-        {route.covers === 'past' && <p className="fieldset-hint">A discretion request covers work already done. Leave this empty unless you need to explain what is left.</p>}
+        {route.covers === 'past' && <p className="fieldset-hint">A discretion request is for work you’ve already done. You can leave this empty.</p>}
         <WorkItems items={a.remaining} onChange={(remaining) => set({ remaining })} empty="No remaining work listed." />
         <LongAnswer label="Why the remaining work is necessary" rows={3} value={a.whyNecessary} onSave={(whyNecessary) => set({ whyNecessary })} />
       </fieldset>
@@ -210,7 +210,7 @@ export function DetailsTab({ request, change }: { request: HoursRequest; change:
         <legend>Reasons</legend>
         <LongAnswer
           label="Why a reasonable private client of modest means would pay for this work"
-          hint="LAO applies this test to every request for more."
+          hint="LAO uses this test to decide."
           value={a.clientOfModestMeans}
           onSave={(clientOfModestMeans) => set({ clientOfModestMeans })}
         />
@@ -227,11 +227,11 @@ export function DetailsTab({ request, change }: { request: HoursRequest; change:
         >
           {request.sections.length ? (isOutdated(request) ? 'Update the draft' : 'Open the draft') : 'Write the draft'}
         </button>
-        <span className="muted">Answers are saved in this browser as you go.</span>
+        <span className="muted">Saved on this device as you type.</span>
       </div>
       {/* Below the button, because notes come and go as fields are left and must not move it mid-click. */}
       {notes.length > 0 && (
-        <Notice tone="caution" title="Worth a look first">
+        <Notice tone="caution" title="Check these before you write the draft">
           <ul>
             {notes.map((n) => (
               <li key={n.id}>

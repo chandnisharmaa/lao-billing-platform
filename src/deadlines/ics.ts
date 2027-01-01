@@ -23,13 +23,13 @@ const compact = (date: string) => date.replace(/-/g, '');
 
 export function toCalendar(deadlines: Deadline[], referenceOf: (caseId: string | null) => string | null, now = new Date()): string {
   const stamp = `${now.toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`;
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Tenths//Billing deadlines//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Owed//Billing deadlines//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
   for (const d of deadlines) {
     const reference = referenceOf(d.caseId);
     const summary = `${reference ? `${reference}: ` : ''}${d.title}${d.origin === 'official' && !d.confirmed ? ' (check against certificate)' : ''}`;
     lines.push(
       'BEGIN:VEVENT',
-      `UID:${d.id}@tenths.local`,
+      `UID:${d.id}@owed.local`,
       `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${compact(d.date)}`,
       `DTEND;VALUE=DATE:${compact(addDays(d.date, 1))}`,

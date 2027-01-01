@@ -25,7 +25,7 @@ export function watchErrors(page: Page): string[] {
 export async function loadDemo(page: Page) {
   await page.goto(workspace());
   await page.getByRole('button', { name: 'Load demonstration data' }).click();
-  await expect(page.getByText('Demonstration data is loaded.')).toBeVisible();
+  await expect(page.getByText('You’re looking at demonstration data.')).toBeVisible();
 }
 
 export async function addCase(page: Page, fields: { reference: string; issue?: string; authorized?: string; used?: string; matter?: string }) {

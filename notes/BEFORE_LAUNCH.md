@@ -1,0 +1,62 @@
+# Before you launch Owed
+
+This follows the two checklists you sent ("How to Not Get Sued" and the 20-item list). It was not
+written by a lawyer and isn't legal advice. Someone qualified should read the policy pages before
+you promote the site.
+
+## What was checked
+
+| Item | Where it stands |
+| --- | --- |
+| Privacy policy | Added at `/privacy/`. It describes what the site really does. |
+| Terms of service | Added at `/terms/`. |
+| Refund policy | In the terms. Owed is free and sells nothing, so there is nothing to refund. |
+| Cookie policy | In the privacy policy. Owed sets no cookies. A test fails if that changes. |
+| Cookie consent banner | Left out. There are no cookies, analytics or ads to consent to. See question 2. |
+| Form consents | Nothing typed or uploaded is sent anywhere, so there is no consent to collect. Upload, case and request screens say where the information is saved. |
+| Collect only what's needed | No accounts, names or emails are collected. GitHub, the host, logs visitors' IP addresses, and the privacy policy says so. |
+| Third-party code | No trackers or outside services. The browser blocks requests to other sites, and a test confirms it. |
+| Dark patterns | None found. Deleting data takes two clicks, or typing "delete" to remove everything. |
+| Hidden fees | None. There is no payment anywhere. |
+| Reviews | None shown. |
+| Claims | Rules and quotations link to the LAO page they came from. Nothing promises payment or accuracy. |
+| Alt text, contrast, labels, keyboard | Tested on every screen at computer and phone sizes. Not yet tested by a screen reader user. |
+| Fonts, icons and images | Instrument Sans and Source Serif 4 are under the SIL Open Font License. The icons and logo were drawn for this project. The only photos are screenshots of Owed. Licences are published at `/licences.txt`. |
+| Children | The privacy policy and terms say Owed is for lawyers and people 18 and over. |
+| Unsubscribe link | Not needed. Owed sends no email. |
+| Data deletion | One log, one case or everything, in Settings. |
+| **Business details** | **Missing. Only you can supply them.** |
+
+## What you need to do
+
+1. **Add who runs Owed and how to reach them.** Fill in `legalName`, `email` and `address` in
+   `src/config/brand.ts`. Until then the policies send people to the project's public GitHub page,
+   which isn't private.
+2. **Check the name.** At least two App Store apps are already called Owed (an IOU tracker and its
+   newer version), and getowed.ca is a Canadian benefits service. None of them does legal billing,
+   but only a trademark search can tell you whether the name is safe.
+3. **Plan for hosting.** GitHub Pages doesn't allow commercial software services. If you ever
+   charge for Owed, move it to another host first and update the privacy policy.
+
+## Questions for a lawyer
+
+1. Do the privacy policy and terms fit how I'll run Owed, and is the limit on liability enforceable
+   in Ontario?
+2. Owed saves the lawyer's own work in the browser and sets no cookies. Is there anywhere I expect
+   users where that still needs a consent banner?
+3. Can I use the name Owed, and should I register it?
+4. Can I refer to Legal Aid Ontario by name and quote short passages from its published rules the
+   way the site does? Is the independence statement clear enough?
+5. Could checking dockets or drafting a request for more hours count as giving legal services, or
+   raise an issue with the Law Society of Ontario?
+6. What should lawyers be told about confidentiality when they keep client information, unencrypted,
+   in a browser?
+7. Which accessibility rules apply to me in Ontario, given the size of my organization?
+8. Should I incorporate or get insurance before lawyers start relying on Owed?
+9. If I add accounts, payments, email or analytics later, what has to change first?
+
+## About the App Store
+
+Owed is a website that can be added to a phone's home screen. It isn't in the App Store. Listing it
+there needs an Apple Developer account in your name, a native build, and Apple's review. Tenths, the
+app at tenths.io, is someone else's product.

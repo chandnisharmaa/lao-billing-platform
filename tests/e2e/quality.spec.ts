@@ -7,11 +7,14 @@ async function audit(page: Page) {
   return violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
 }
 
-test('the marketing page passes an accessibility audit', async ({ browser }) => {
+test('the website and the policy pages pass an accessibility audit', async ({ browser }) => {
   for (const viewport of [{ width: 1360, height: 900 }, { width: 390, height: 844 }]) {
     const page = await (await browser.newContext({ viewport, reducedMotion: 'reduce' })).newPage();
-    await page.goto('/');
-    expect(await audit(page)).toEqual([]);
+    for (const path of ['/', '/privacy/', '/terms/', '/accessibility/']) {
+      await page.goto(path);
+      expect(await audit(page), path).toEqual([]);
+      expect(await overflow(page), `${path} overflow`).toBe(0);
+    }
   }
 });
 
@@ -31,7 +34,7 @@ for (const [width, height] of [[1360, 900], [390, 844]] as const)
     for (const [path, heading] of PAGES) {
       await page.goto(workspace(path));
       await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
-      await expect(page).toHaveTitle(`${heading} | Tenths`);
+      await expect(page).toHaveTitle(`${heading} | Owed`);
       await check(path);
     }
     await page.goto(workspace('cases'));
@@ -42,6 +45,8 @@ for (const [width, height] of [[1360, 900], [390, 844]] as const)
     await page.goto(workspace('logs'));
     await page.getByRole('link', { name: /parenting motion/ }).click();
     await check('review');
+    await page.getByRole('button', { name: 'Open entry 5' }).click();
+    await check('entry');
     await page.locator('.entry-actions').getByRole('button', { name: 'Edit entry' }).click();
     await check('entry editor');
     for (const tab of ['Export and finish', 'Original document', 'History']) {
@@ -89,14 +94,38 @@ test('works from the keyboard alone', async ({ page }) => {
   await expect(page.locator('.excluded-note')).toBeVisible();
 });
 
-test('the small-screen menu opens, moves and closes', async ({ page }) => {
+test('a phone gets a tab bar, with the rest under More', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(workspace());
   await expect(page.getByRole('navigation', { name: 'Workspace' })).toBeHidden();
-  await page.getByRole('button', { name: 'Menu' }).click();
-  await page.getByRole('link', { name: 'Settings' }).click();
+  const bar = page.getByRole('navigation', { name: 'Main' });
+  await bar.getByRole('link', { name: 'Deadlines' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Billing Deadlines' })).toBeVisible();
+  await expect(bar.getByRole('link', { name: 'Deadlines' })).toHaveAttribute('aria-current', 'page');
+  const more = bar.getByRole('button', { name: 'More' });
+  await more.click();
+  await page.keyboard.press('Escape');
+  await expect(bar.getByRole('link', { name: 'Settings' })).toHaveCount(0);
+  await more.click();
+  await bar.getByRole('link', { name: 'Settings' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
-  await expect(page.getByRole('navigation', { name: 'Workspace' })).toBeHidden();
+  await expect(bar.getByRole('link', { name: 'Settings' })).toHaveCount(0);
+  for (const target of await bar.locator('a, button').all()) expect((await target.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+});
+
+test('on a phone the entry list and the entry take turns', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await loadDemo(page);
+  await page.goto(workspace('logs'));
+  await page.getByRole('link', { name: /parenting motion/ }).click();
+  await expect(page.locator('.panel')).toBeHidden();
+  const row = page.getByRole('button', { name: 'Open entry 5' });
+  await row.click();
+  await expect(page.getByRole('heading', { name: 'Entry 5' })).toBeFocused();
+  await expect(page.getByRole('region', { name: 'Entries' })).toBeHidden();
+  await page.getByRole('button', { name: 'All entries' }).click();
+  await expect(row).toBeFocused();
+  await expect(row).toBeInViewport();
 });
 
 test('unknown addresses and missing records are explained', async ({ page }) => {
@@ -111,7 +140,7 @@ test('says so when the browser refuses to store anything, and still works', asyn
     Object.defineProperty(window, 'indexedDB', { value: { open: () => { throw new Error('blocked'); } } });
   });
   await page.goto(workspace());
-  await expect(page.getByRole('alert')).toContainText('not allowing local storage');
+  await expect(page.getByRole('alert')).toContainText('isn’t letting Owed save anything');
   await page.getByRole('button', { name: 'Load demonstration data' }).click();
   await expect(page.getByRole('region', { name: 'Work logs' })).toContainText('Demonstration log');
 });

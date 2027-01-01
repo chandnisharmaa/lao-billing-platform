@@ -1,13 +1,13 @@
-# Tenths
+# Owed
 
-Billing review for Ontario family lawyers who work on Legal Aid Ontario (LAO) certificates.
+Helps Ontario family lawyers check their Legal Aid Ontario (LAO) billing before they send it.
 
 It checks work logs against published LAO rules before an account is submitted, helps draft
 requests for additional hours, and tracks each certificate's deadlines. Everything runs in the
 browser. There is no server, account or tracking.
 
-Tenths is an independent tool. It is not affiliated with, endorsed by, or operated by Legal Aid
-Ontario. It does not give legal advice, submit anything to LAO, or decide what LAO will pay.
+Owed is independent. Legal Aid Ontario did not make it, does not run it and has not endorsed it. It
+does not give legal advice, send anything to LAO, or decide what LAO will pay.
 
 ## Run it
 
@@ -21,8 +21,8 @@ npm install
 npm run dev
 ```
 
-Open the address it prints. The marketing page is at `/` and the workspace at `/workspace/`.
-To see it with data, choose **Load demonstration data** on the empty dashboard.
+Open the address it prints. The website is at `/` and the app at `/workspace/`. To see it with data,
+choose **Load demonstration data** on the empty dashboard.
 
 ### Build and host
 
@@ -36,8 +36,8 @@ npm run preview
 
 The build writes static files to `dist/`. Any static host can serve them, in a subfolder too.
 Use HTTPS (or `localhost`), because browsers switch off file fingerprints and copying to the
-clipboard on plain HTTP. The security policy that blocks outside requests is part of the built
-pages, not the development server.
+clipboard on plain HTTP. The security policy that blocks outside requests, the offline copy and the
+licence list are part of the built site, not the development server.
 
 ### GitHub Pages
 
@@ -51,6 +51,29 @@ npm run build:pages
 
 Do not edit files in `docs/` by hand. Each build replaces the whole folder. Everything in it is
 public once Pages is on, even if the repository is private.
+
+### Put it on a phone
+
+Owed can be added to a home screen and opens without a connection after the first visit. In Safari
+on an iPhone, choose **Share**, then **Add to Home Screen**. In Chrome on Android, open the menu and
+choose **Add to Home screen**. It is not in the App Store.
+
+If you change the logo or the app's look, redraw the icons and the website's screenshots:
+
+```bash
+node scripts/make-icons.mjs
+```
+
+```bash
+npm run build && node scripts/make-shots.mjs
+```
+
+### Policies and contact details
+
+The privacy policy, terms and accessibility pages are plain HTML in `privacy/`, `terms/` and
+`accessibility/`. Who runs Owed and how to reach them come from `BUSINESS` in `src/config/brand.ts`,
+which still needs to be filled in. [notes/BEFORE_LAUNCH.md](notes/BEFORE_LAUNCH.md) lists what is
+left to do before promoting the site, with questions for a lawyer.
 
 ### Test
 
@@ -86,7 +109,7 @@ proxy, set `NODE_USE_ENV_PROXY=1` first.
 | Cases | Keep certificate details, hours, and linked logs, requests and deadlines |
 | Billing Deadlines | Calculate LAO dates for each certificate, add your own, get reminders |
 | LAO Billing Rules | Search 101 rules with sources, and edit, add, turn off or re-verify them |
-| Settings | Back up, restore, delete, set preferences, and read the tool's limits |
+| Settings | Install the app, back up, restore, delete, set preferences, and read Owed's limits |
 
 ### How flags are classed
 
@@ -125,24 +148,31 @@ It never supplies a fact. The uploaded file is stored as received and is never c
 
 **Privacy**
 
-- Saved data is not encrypted by this tool. Anyone who can use the browser profile may be able to
+- Saved data is not encrypted. Anyone who can use the browser profile may be able to
   read it, and browser extensions may see the page.
 - Clearing site data, or closing a private window, deletes everything. Keep backups. Backup files
   are not encrypted either.
 - Reminders appear only while the workspace is open. A calendar file can be downloaded for
   reminders elsewhere.
 
-**Tested in** Chromium only. Firefox and Safari have not been tested.
+- GitHub, which hosts the site, logs visitors' IP addresses.
+- On an iPhone, the home screen app and Safari keep separate storage. Use a backup to move work
+  between them.
+
+**Tested in** Chromium only, including phone-sized screens. Firefox, Safari and real phones have not
+been tested.
 
 ## How it is built
 
 React and TypeScript with Vite, pdf.js for PDF text, fflate for Office files, and self-hosted
-Public Sans and Source Serif 4.
+Instrument Sans and Source Serif 4.
 
 | Folder | Holds |
 | --- | --- |
-| `src/marketing` | The public page and its scroll reveals |
-| `src/workspace` | Navigation and the workspace screens |
+| `src/marketing` | The website and its scroll reveals |
+| `src/workspace` | The app: navigation, phone tab bar, install prompt and screens |
+| `privacy`, `terms`, `accessibility`, `src/legal` | The policy pages |
+| `build` | The security policy, policy page parts, licence list and offline worker |
 | `src/components`, `src/styles` | Shared interface parts and design tokens |
 | `src/documents` | Reading PDF, DOCX, CSV and XLSX into entries |
 | `src/rules` | The rules database, sources, search and edits |
@@ -153,6 +183,7 @@ Public Sans and Source Serif 4.
 | `src/exports` | Word, Excel and CSV writers |
 | `tests` | Unit tests, browser tests, and documents made by other software |
 
-The product name is set in `src/config/brand.ts` and in the two HTML files.
+The product name is set in `src/config/brand.ts`, the HTML files and `public/manifest.webmanifest`.
+The browser database keeps its first name, `tenths-workspace`, so that saved work is not lost.
 [notes/PLAN.md](notes/PLAN.md) explains the design, and [notes/STAGES.md](notes/STAGES.md) records
 what each stage delivered.

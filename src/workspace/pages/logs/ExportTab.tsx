@@ -36,7 +36,7 @@ export function ExportTab({ log, review, change }: { log: WorkLog; review: Revie
     <div className="export">
       {summary.blanks > 0 && (
         <Notice tone="error" title={`${plural(summary.blanks, 'blank')} still to fill in`}>
-          Accepted wording has blanks marked “fill in.” They will appear in the exported docket. Complete them before you use it.
+          They’ll show up in the exported docket, so fill them in before you use it.
         </Notice>
       )}
       {total > 0 && summary.blanks === 0 && (
@@ -65,7 +65,7 @@ export function ExportTab({ log, review, change }: { log: WorkLog; review: Revie
       </section>
       <section className="block">
         <h2>Review record</h2>
-        <p className="fieldset-hint">Every flag, decision, reason, note and change, for your own file. Not meant for LAO.</p>
+        <p className="fieldset-hint">A record of every flag, decision, note and change, for your own file. Don’t send this one to LAO.</p>
         <Field label="Note on the whole log">{(p) => <textarea {...p} {...note} rows={3} />}</Field>
         <div className="form-actions">
           <button type="button" className="btn" onClick={() => save('record')}>
@@ -85,7 +85,7 @@ export function ExportTab({ log, review, change }: { log: WorkLog; review: Revie
         ) : (
           <>
             <p className="fieldset-hint">
-              Marking a log complete takes it off your waiting list. It does not mean LAO will accept or pay the account.
+              This takes the log off your to-do list. It doesn’t mean LAO will accept or pay the bill.
             </p>
             <button
               type="button"

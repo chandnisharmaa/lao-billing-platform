@@ -48,10 +48,9 @@ h1,
 h2,
 h3 {
   color: var(--navy);
-  font-family: var(--serif);
-  font-weight: 560;
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  font-weight: 680;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
 
@@ -122,12 +121,11 @@ button:disabled {
 .wordmark {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.5rem;
   color: var(--navy);
-  font-family: var(--serif);
-  font-size: 1.4rem;
-  font-weight: 620;
-  letter-spacing: -0.015em;
+  font-size: 1.45rem;
+  font-weight: 720;
+  letter-spacing: -0.035em;
   line-height: 1;
   text-decoration: none;
 }
@@ -244,16 +242,15 @@ button:disabled {
 /* Fill-in blanks in suggested wording and drafts. */
 .blank {
   padding: 0.05em 0.25em;
-  background: var(--accent-wash);
-  border-bottom: 1px solid var(--accent);
-  color: var(--accent);
+  background: var(--highlight);
+  color: var(--ink);
   font-style: normal;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
 
 .demo-tag {
-  color: var(--accent);
+  color: var(--ink-2);
   font-size: 0.8125rem;
   font-weight: 600;
 }

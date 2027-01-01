@@ -1,73 +1,99 @@
 import { ExternalLink } from '../../components/ui';
 import { LAO } from '../../rules/links';
+import { inMinutes, worth } from '../../rules/rates';
 import { step } from '../useReveal';
 
-const EXAMPLES = [
+const LINES = [
   {
-    line: 'Trial prep',
-    amount: '3.5',
-    problem:
-      'LAO’s billing tips for family lawyers name “trial prep” as a description that is not enough. The work may have been careful and necessary. The entry gives nobody a way to see that.',
-    source: 'Billing tips for family lawyers',
+    date: 'Mar 9',
+    text: 'Letter to counsel',
+    hours: 0.4,
+    note: 'Which lawyer? About what? LAO lists “letter to counsel” as too vague, and wants a reason when a letter takes more than 0.1.',
+    source: 'LAO billing tips',
     href: LAO.familyTips,
   },
   {
-    line: 'Draft responding affidavit',
-    amount: '1.8',
-    problem:
-      'Any service of half an hour or more needs a start and end time. Without them the record does not meet LAO’s rules, however good the affidavit was.',
-    source: 'Legal Aid Services Rules, s. 63(1)(a)(iii)',
+    date: 'Mar 11',
+    text: 'Draft responding affidavit',
+    hours: 1.8,
+    note: 'Anything that takes half an hour or longer needs a start and end time. This has neither.',
+    source: 'Legal Aid Services Rules, s. 63',
     href: LAO.rules,
   },
   {
-    line: 'Attend court, 9:30 to 4:00',
-    amount: '6.5',
-    problem:
-      'No mention of what the appearance was, and no lunch recess. LAO says it will deduct at least half an hour from court time when a docket does not account for lunch.',
-    source: 'Billing tips for family lawyers',
+    date: 'Mar 16',
+    text: 'Trial prep',
+    hours: 3.5,
+    note: 'LAO lists “trial prep” as too vague as well. Say what you prepared.',
+    source: 'LAO billing tips',
     href: LAO.familyTips,
   },
   {
-    line: 'Certificate issued February 5, 2025. First account sent August 20, 2026.',
-    amount: 'Late',
-    problem:
-      'The first deadline was August 5, 2026. An account that arrives after it is not eligible for payment unless LAO approves an extension.',
-    source: 'Legal Aid Services Rules, s. 64(4) and (7)',
-    href: LAO.rules,
+    date: 'Mar 20',
+    text: 'Attend court, 9:30 to 4:00',
+    hours: 6.5,
+    note: 'What was the hearing? Did you stop for lunch? If you don’t say, LAO takes off at least half an hour.',
+    source: 'LAO billing tips',
+    href: LAO.familyTips,
   },
 ];
 
+export const TOTAL = LINES.reduce((sum, line) => sum + line.hours, 0);
+
 export function Problem() {
   return (
-    <section className="problem">
-      <div className="wrap problem-grid">
+    <section className="problem" id="problem">
+      <div className="wrap">
         <div className="problem-head">
-          <h2 data-reveal>The work was done. The docket doesn’t show it.</h2>
-          <p data-reveal style={step(1)}>
-            Most billing trouble starts small: a description written in a hurry, a time nobody noted, an anniversary date
-            that passed on a trial day.
+          <h2 data-reveal>Four ordinary entries, and what’s wrong with them</h2>
+          <p>
+            These add up to {TOTAL.toFixed(1)} hours, or {worth(TOTAL)} at the same rate. The lawyer did the work. LAO can still
+            question all four, because of how they’re written.
           </p>
         </div>
-        <ol className="ledger">
-          {EXAMPLES.map((example, i) => (
-            <li key={example.line} data-reveal style={step(i % 2)}>
-              <p className="ledger-line">
-                <span>{example.line}</span>
-                <span className="ledger-amount">{example.amount}</span>
-              </p>
-              <p className="ledger-problem">{example.problem}</p>
-              <p className="ledger-source">
-                <ExternalLink href={example.href}>{example.source}</ExternalLink>
-              </p>
-            </li>
-          ))}
-        </ol>
-        <blockquote className="lao-quote">
-          <p data-reveal>“Incomplete or vague dockets may result in payment reduction or a recovery following an audit.”</p>
-          <footer data-reveal style={step(1)}>
-            Legal Aid Ontario, <ExternalLink href={LAO.dockets}>Dockets</ExternalLink>
-          </footer>
-        </blockquote>
+        <figure className="sheet" data-reveal>
+          <figcaption>
+            <span>Work log, March</span>
+            <span className="demo-tag">Made-up example</span>
+          </figcaption>
+          <ol>
+            {LINES.map((line, i) => (
+              <li key={line.text}>
+                <span className="sheet-date">{line.date}</span>
+                <span className="sheet-text">{line.text}</span>
+                <span className="sheet-hours">
+                  {line.hours.toFixed(1)}
+                  <small>{inMinutes(line.hours).replace('minutes', 'min')}</small>
+                </span>
+                <span className="sheet-note" data-reveal style={step(i)}>
+                  {line.note} <ExternalLink href={line.href}>{line.source}</ExternalLink>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </figure>
+        <div className="problem-foot">
+          <blockquote>
+            <p>“Incomplete or vague dockets may result in payment reduction or a recovery following an audit.”</p>
+            <footer>
+              Legal Aid Ontario, <ExternalLink href={LAO.dockets}>Dockets</ExternalLink>
+            </footer>
+          </blockquote>
+          <dl className="words" aria-label="Words used on this page">
+            <div>
+              <dt>Docket</dt>
+              <dd>Another word for the log, or one line in it.</dd>
+            </div>
+            <div>
+              <dt>Certificate</dt>
+              <dd>What LAO issues when it agrees to cover a client’s case. It says how many hours LAO will pay for.</dd>
+            </div>
+            <div>
+              <dt>Recovery</dt>
+              <dd>LAO taking back money it has already paid.</dd>
+            </div>
+          </dl>
+        </div>
       </div>
     </section>
   );

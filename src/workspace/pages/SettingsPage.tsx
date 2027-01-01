@@ -8,7 +8,9 @@ import { download } from '../../exports/download';
 import { deleteDemo } from '../../persistence/actions';
 import { BackupError, readBackup, writeBackup, type RestoreResult } from '../../persistence/backup';
 import { store } from '../../persistence/store';
+import { isInstalled, useInstallPrompt } from '../install';
 import { useAppState } from '../../persistence/useStore';
+import { BUILT_IN_RULES } from '../../rules/data';
 import { VERIFIED_ON } from '../../rules/data/define';
 import type { PageProps } from '../App';
 import { formatBytes, plural } from '../format';
@@ -19,8 +21,9 @@ import { parseReminders } from './deadlines/DeadlineForm';
 export function SettingsPage(_: PageProps) {
   return (
     <>
-      <PageHeader title="Settings" intro="Your data, how long things are kept, and what this tool can and can’t do." />
+      <PageHeader title="Settings" intro="Back up or delete your work, change preferences, and see what Owed can’t do." />
       <div className="settings">
+        <Install />
         <StoredData />
         <Backup />
         <Preferences />
@@ -29,6 +32,37 @@ export function SettingsPage(_: PageProps) {
         <Limits />
       </div>
     </>
+  );
+}
+
+function Install() {
+  const install = useInstallPrompt();
+  if (isInstalled()) return null;
+  return (
+    <section className="block" aria-labelledby="install">
+      <h2 id="install">Put Owed on your phone or computer</h2>
+      <p className="fieldset-hint">It gets its own icon, opens like any other app, and works without a connection.</p>
+      {install ? (
+        <button type="button" className="btn btn-primary" onClick={() => void install()}>
+          Install Owed
+        </button>
+      ) : (
+        <ul className="steps">
+          <li>
+            <strong>iPhone or iPad:</strong> open this page in Safari, tap the Share button, then Add to Home Screen.
+          </li>
+          <li>
+            <strong>Android:</strong> open this page in Chrome, tap the three-dot menu, then Add to Home screen.
+          </li>
+          <li>
+            <strong>Computer:</strong> in Chrome or Edge, use the install button at the right of the address bar.
+          </li>
+        </ul>
+      )}
+      <p className="sub after">
+        On an iPhone, the home screen app keeps its own separate storage. To bring over work from Safari, make a backup here and restore it in the app.
+      </p>
+    </section>
   );
 }
 
@@ -65,7 +99,7 @@ function StoredData() {
   ];
   return (
     <section className="block" aria-labelledby="stored">
-      <h2 id="stored">What is stored in this browser</h2>
+      <h2 id="stored">What’s saved on this device</h2>
       <dl className="facts">
         {rows.map(([k, v]) => (
           <div key={k}>
@@ -107,7 +141,7 @@ function Backup() {
   const save = async () => {
     await store.settled();
     const files = withFiles ? await store.getAllFiles() : [];
-    download(writeBackup(store.getState(), files), `workspace-backup-${today()}.json`, 'application/json');
+    download(writeBackup(store.getState(), files), `owed-backup-${today()}.json`, 'application/json');
     store.record('Backup file made', href('settings'));
   };
   const open = async (file: File) => {
@@ -134,7 +168,7 @@ function Backup() {
     <section className="block" aria-labelledby="backup">
       <h2 id="backup">Backup</h2>
       <p className="fieldset-hint">
-        A backup is one file holding everything above. It is not encrypted, so store it as carefully as the client files it describes.
+        A backup is one file with everything in it. It isn’t encrypted, so keep it somewhere as safe as your client files.
       </p>
       <label className="check">
         <input type="checkbox" checked={withFiles} onChange={(e) => setWithFiles(e.target.checked)} />
@@ -230,7 +264,7 @@ function Demonstration() {
   return (
     <section className="block" aria-labelledby="demonstration">
       <h2 id="demonstration">Demonstration data</h2>
-      <p className="fieldset-hint">Three invented cases with logs, deadlines and a request. They are labelled everywhere they appear and can be removed without touching your own records.</p>
+      <p className="fieldset-hint">Three made-up cases with logs, deadlines and a request, so you can see how things work. Removing them doesn’t touch your own work.</p>
       {loaded ? (
         <button
           type="button"
@@ -267,7 +301,7 @@ function Deletion() {
   return (
     <section className="block" aria-labelledby="deletion">
       <h2 id="deletion">Delete data</h2>
-      <p className="fieldset-hint">Single cases, logs, requests and deadlines are deleted from their own pages. Deleting here can’t be undone.</p>
+      <p className="fieldset-hint">To delete one case, log, request or deadline, open it. Anything you delete here is gone for good.</p>
       <ul className="delete-list">
         <li>
           <span>Stored original files, keeping the extracted entries and reviews</span>
@@ -336,29 +370,31 @@ function Deletion() {
 function Limits() {
   return (
     <section className="block limits" aria-labelledby="limits">
-      <h2 id="limits">What to know before relying on this</h2>
+      <h2 id="limits">Limits</h2>
       <h3>Privacy</h3>
       <ul>
-        <li>Files are read, checked and stored inside this browser. Nothing is uploaded, and no outside service or tracking is used.</li>
-        <li>The pages carry a security policy that tells your browser to refuse requests to any other site. Links to LAO open only when you click them.</li>
-        <li>Saved data is not encrypted by this tool. Anyone who can use this browser profile, or who controls this computer, may be able to read it. Browser extensions you have installed may see the page.</li>
-        <li>Deleting removes data from the browser’s storage. It may remain recoverable on the disk for a time, as with any deleted file.</li>
-        <li>Clearing your browser’s site data deletes everything here. Private windows discard it when closed.</li>
+        <li>Your files are read, checked and saved on this device. They aren’t uploaded. The page also tells your browser to refuse any request to another site.</li>
+        <li>Your work isn’t encrypted. Anyone who can use this browser can open it, and so can some browser extensions.</li>
+        <li>If you clear your browsing data, your work goes with it. Private windows lose it when you close them.</li>
+        <li>Deleted files can sometimes be recovered from a disk for a while, here as anywhere else.</li>
+        <li>
+          Read the <a href="../privacy/">privacy policy</a>, <a href="../terms/">terms</a> and <a href="../accessibility/">accessibility page</a>.
+        </li>
       </ul>
-      <h3>Reading documents</h3>
+      <h3>Reading files</h3>
       <ul>
-        <li>Scanned PDFs and photos can’t be read. They need text recognition in other software first.</li>
-        <li>Files can be up to {MAX_FILE_BYTES / 1024 / 1024} MB, 400 PDF pages and 5,000 entries. Large files depend on your computer’s memory.</li>
-        <li>Unusual layouts can be misread. Always compare the entries with your document on the check screen.</li>
+        <li>Scanned PDFs and photos don’t work.</li>
+        <li>The most it can take is {MAX_FILE_BYTES / 1024 / 1024} MB, 400 PDF pages or 5,000 entries in one file.</li>
+        <li>An unusual layout can be misread. Compare the entries with your document before you save them.</li>
       </ul>
       <h3>Checks and rules</h3>
       <ul>
-        <li>The checks match wording and arithmetic, in English. They can miss problems and can flag work that is fine.</li>
+        <li>Owed looks for wording and adds up numbers, in English only. It will miss some problems and flag some entries that are fine.</li>
         <li>
-          The built-in rules were read on {formatDate(VERIFIED_ON)}. LAO can change them at any time. Rules marked for manual review are listed in{' '}
+          The built-in rules were checked against LAO’s documents on {formatDate(VERIFIED_ON)}. LAO can change them at any time. {BUILT_IN_RULES.filter((r) => r.status === 'needs-review').length} are marked for you to check, in{' '}
           <a href={href('rules')}>LAO Billing Rules</a>.
         </li>
-        <li>Reminders appear only while the workspace is open.</li>
+        <li>Reminders only show while Owed is open.</li>
         <li>
           {BRAND.independence} {BRAND.notAdvice}
         </li>

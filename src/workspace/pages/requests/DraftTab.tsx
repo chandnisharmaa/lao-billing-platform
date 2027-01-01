@@ -16,7 +16,7 @@ export function DraftTab({ request, change }: { request: HoursRequest; change: C
   if (!request.sections.length)
     return (
       <EmptyState title="No draft yet">
-        <p>The draft is built from your answers. You can write it now and fill the gaps afterwards.</p>
+        <p>Owed builds the draft from your answers. You can write it now and fill in the blanks later.</p>
         <p>
           <button type="button" className="btn btn-primary" onClick={() => change(generateDraft(request))}>
             Write the draft
@@ -156,14 +156,14 @@ function Approval({ request, change }: { request: HoursRequest; change: Change }
         >
           <label className="check">
             <input type="checkbox" checked={attested} disabled={blockers.length > 0} onChange={(e) => setAttested(e.target.checked)} />
-            <span>I have reviewed the entire draft. It is accurate, and nothing in it was invented.</span>
+            <span>I have read the whole draft and everything in it is true.</span>
           </label>
           <Field label="Lawyer’s name">{(p) => <input {...p} type="text" autoComplete="name" value={name} disabled={blockers.length > 0} onChange={(e) => setName(e.target.value)} />}</Field>
           <button type="submit" className="btn btn-primary" disabled={blockers.length > 0 || !attested || !name.trim()}>
             Approve the draft
           </button>
         </form>
-        <p className="sub">Copying and exporting stay locked until you approve. Any later change withdraws the approval.</p>
+        <p className="sub">You can copy or export it once it’s approved. If you change anything after that, you’ll need to approve it again.</p>
       </aside>
     );
 
@@ -220,7 +220,7 @@ function Approval({ request, change }: { request: HoursRequest; change: Change }
           >
             Record it as sent to LAO
           </button>
-          <span className="sub">This tool doesn’t send anything. You submit it through Legal Aid Online.</span>
+          <span className="sub">Owed doesn’t send anything. You submit it yourself through Legal Aid Online.</span>
         </p>
       )}
       {request.answers.route === 'discretion' && (

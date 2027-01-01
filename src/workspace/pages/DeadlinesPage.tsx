@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { attentionFor, linksFor } from '../../cases/cases';
+import { DataTable } from '../../components/DataTable';
 import { ConfirmButton, DemoTag, EmptyState, Field, Notice } from '../../components/ui';
 import { daysBetween, describeDistance, formatDate, today } from '../../deadlines/dates';
 import { toCalendar } from '../../deadlines/ics';
@@ -24,7 +25,7 @@ const FILTER_LABEL: Record<Filter, string> = {
   open: 'All open',
   overdue: 'Overdue',
   soon: 'Due in 30 days',
-  unconfirmed: 'Not confirmed',
+  unconfirmed: 'Not checked yet',
   done: 'Done',
 };
 
@@ -69,18 +70,52 @@ export function DeadlinesPage(_: PageProps) {
   };
   const open = state.deadlines.filter((d) => !d.completedAt).sort(byDate);
 
+  const actions = (d: Deadline) => (
+    <>
+      {!d.completedAt && d.origin === 'official' && !d.confirmed && (
+        <button type="button" className="btn-quiet" onClick={() => update(d, { confirmed: true }, `“${d.title}” checked against the certificate`)}>
+          Matches certificate
+        </button>
+      )}
+      <button
+        type="button"
+        className="btn-quiet"
+        onClick={() =>
+          d.completedAt
+            ? update(d, { completedAt: null }, `Deadline “${d.title}” reopened`)
+            : update(d, { completedAt: new Date().toISOString() }, `Deadline “${d.title}” marked done`)
+        }
+      >
+        {d.completedAt ? 'Reopen' : 'Mark done'}
+      </button>
+      <button type="button" className="btn-quiet" onClick={() => setEditing(d.id)}>
+        Edit
+      </button>
+      <ConfirmButton
+        quiet
+        label="Delete"
+        confirmLabel="Delete"
+        message={`Delete “${d.title}”?`}
+        onConfirm={() => {
+          void store.remove({ deadlines: [d.id] });
+          store.record(`Deadline “${d.title}” deleted`, null, d.isDemo);
+        }}
+      />
+    </>
+  );
+
   return (
     <>
       <PageHeader
         title="Billing Deadlines"
-        intro="LAO dates are calculated for each certificate from rules in the rules database. Add your own alongside them."
+        intro="Owed works out LAO’s dates from each certificate. You can add your own dates too."
         actions={
           <>
             <button type="button" className="btn btn-primary" onClick={() => setAdding('manual')}>
               Add a deadline
             </button>
             <button type="button" className="btn" onClick={() => setAdding('event')}>
-              Something happened on a file
+              Work out a deadline
             </button>
           </>
         }
@@ -110,51 +145,53 @@ export function DeadlinesPage(_: PageProps) {
       {overview.length > 0 && (
         <section className="block">
           <h2>Cases needing attention</h2>
-          <div className="table-wrap" tabIndex={0} role="region" aria-label="Cases needing attention">
-            <table className="data">
-              <thead>
-                <tr>
-                  <th scope="col">Case</th>
-                  <th scope="col">Next deadline</th>
-                  <th scope="col" className="num">Overdue</th>
-                  <th scope="col">Why</th>
-                  <th scope="col">LAO dates</th>
-                </tr>
-              </thead>
-              <tbody>
-                {overview.map(({ record, next, overdue, untracked, attention }) => (
-                  <tr key={record.id}>
-                    <th scope="row">
-                      <a className="reference-link" href={href('cases', record.id)}>{record.reference}</a>
-                      {record.isDemo && <DemoTag />}
-                    </th>
-                    <td>
-                      {next ? (
-                        <>
-                          {formatDate(next.date, 'short')}
-                          <span className="sub">{next.title}</span>
-                        </>
-                      ) : (
-                        <span className="muted">None tracked</span>
-                      )}
-                    </td>
-                    <td className="num">{overdue || <span className="muted">0</span>}</td>
-                    <td>{attention.map((a) => a.text).join('. ') || <span className="muted">Deadlines not all tracked</span>}</td>
-                    <td>
-                      {untracked > 0 ? (
-                        <button type="button" className="btn-quiet" onClick={() => setCaseId(record.id)}>
-                          Review {plural(untracked, 'date')}
-                          <span className="visually-hidden"> for {record.reference}</span>
-                        </button>
-                      ) : (
-                        <span className="muted">{record.issueDate ? 'All tracked' : 'Needs an issue date'}</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            label="Cases needing attention"
+            rows={overview}
+            rowKey={(o) => o.record.id}
+            columns={[
+              {
+                head: 'Case',
+                title: true,
+                cell: ({ record }) => (
+                  <>
+                    <a className="reference-link" href={href('cases', record.id)}>
+                      {record.reference}
+                    </a>
+                    {record.isDemo && <DemoTag />}
+                  </>
+                ),
+              },
+              {
+                head: 'Next deadline',
+                phone: 'label',
+                cell: ({ next }) =>
+                  next ? (
+                    <>
+                      {formatDate(next.date, 'short')}
+                      <span className="sub">{next.title}</span>
+                    </>
+                  ) : (
+                    <span className="muted">None</span>
+                  ),
+              },
+              { head: 'Overdue', num: true, phone: 'label', cell: ({ overdue }) => overdue || <span className="muted">0</span> },
+              { head: 'Why', cell: ({ attention }) => attention.map((a) => a.text).join('. ') || <span className="muted">Some LAO dates aren’t being tracked</span> },
+              {
+                head: 'LAO dates',
+                phone: 'label',
+                cell: ({ record, untracked }) =>
+                  untracked > 0 ? (
+                    <button type="button" className="btn-quiet" onClick={() => setCaseId(record.id)}>
+                      Add {plural(untracked, 'date')}
+                      <span className="visually-hidden"> for {record.reference}</span>
+                    </button>
+                  ) : (
+                    <span className="muted">{record.issueDate ? 'All tracked' : 'Needs an issue date'}</span>
+                  ),
+              },
+            ]}
+          />
         </section>
       )}
 
@@ -198,101 +235,65 @@ export function DeadlinesPage(_: PageProps) {
             </p>
           </EmptyState>
         ) : (
-          <div className="table-wrap" tabIndex={0} role="region" aria-label="Deadlines">
-            <table className="data">
-              <thead>
-                <tr>
-                  <th scope="col">Date</th>
-                  <th scope="col">Deadline</th>
-                  <th scope="col">Case</th>
-                  <th scope="col">Reminders</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((d) =>
-                  editing === d.id ? (
-                    <tr key={d.id}>
-                      <td colSpan={6}>
-                        <DeadlineForm existing={d} onDone={() => setEditing(null)} />
-                      </td>
-                    </tr>
-                  ) : (
-                    <tr key={d.id}>
-                      <td className="nowrap">
-                        {formatDate(d.date, 'short')}
-                        {!d.completedAt && <span className="sub">{describeDistance(daysBetween(now, d.date))}</span>}
-                      </td>
-                      <th scope="row" className="deadline-what">
-                        {d.title}
-                        {d.isDemo && <DemoTag />}
-                        <span className="sub">
-                          {d.origin === 'official' ? 'LAO rule. ' : 'Added by you. '}
-                          {d.basis} {d.ruleId && <a href={href('rules', d.ruleId)}>See the rule</a>}
-                        </span>
-                        {d.notes && <span className="sub">Note: {d.notes}</span>}
-                      </th>
-                      <td>
-                        <CaseLink id={d.caseId} />
-                      </td>
-                      <td>{d.reminderDays.length ? `${d.reminderDays.join(', ')} days before` : <span className="muted">None</span>}</td>
-                      <td>
-                        <span className={`status status-${deadlineState(d, now)}`}>{DEADLINE_STATE_LABEL[deadlineState(d, now)]}</span>
-                        {d.origin === 'official' && <span className="sub">{d.confirmed ? 'Confirmed' : 'Not confirmed'}</span>}
-                      </td>
-                      <td className="row-actions">
-                        {!d.completedAt && d.origin === 'official' && !d.confirmed && (
-                          <button type="button" className="btn-quiet" onClick={() => update(d, { confirmed: true }, `“${d.title}” confirmed against the certificate`)}>
-                            Matches certificate
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          className="btn-quiet"
-                          onClick={() =>
-                            d.completedAt
-                              ? update(d, { completedAt: null }, `Deadline “${d.title}” reopened`)
-                              : update(d, { completedAt: new Date().toISOString() }, `Deadline “${d.title}” marked done`)
-                          }
-                        >
-                          {d.completedAt ? 'Reopen' : 'Mark done'}
-                        </button>
-                        <button type="button" className="btn-quiet" onClick={() => setEditing(d.id)}>
-                          Edit
-                        </button>
-                        <ConfirmButton
-                          quiet
-                          label="Delete"
-                          confirmLabel="Delete"
-                          message={`Delete “${d.title}”?`}
-                          onConfirm={() => {
-                            void store.remove({ deadlines: [d.id] });
-                            store.record(`Deadline “${d.title}” deleted`, null, d.isDemo);
-                          }}
-                        />
-                      </td>
-                    </tr>
-                  ),
-                )}
-                {rows.length === 0 && (
-                  <tr>
-                    <td colSpan={6} className="muted">
-                      Nothing under this filter.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            label="Deadlines"
+            rows={rows}
+            rowKey={(d) => d.id}
+            empty="Nothing here."
+            expanded={(d) => (editing === d.id ? <DeadlineForm existing={d} onDone={() => setEditing(null)} /> : null)}
+            columns={[
+              {
+                head: 'Date',
+                nowrap: true,
+                phone: 'end',
+                cell: (d) => (
+                  <>
+                    {formatDate(d.date, 'short')}
+                    {!d.completedAt && <span className="sub">{describeDistance(daysBetween(now, d.date))}</span>}
+                  </>
+                ),
+              },
+              {
+                head: 'Deadline',
+                title: true,
+                cell: (d) => (
+                  <>
+                    {d.title}
+                    {d.isDemo && <DemoTag />}
+                    <span className="sub">
+                      {d.origin === 'official' ? '' : 'Added by you. '}
+                      {d.basis} {d.ruleId && <a href={href('rules', d.ruleId)}>See the rule</a>}
+                    </span>
+                    {d.notes && <span className="sub">Note: {d.notes}</span>}
+                  </>
+                ),
+              },
+              { head: 'Case', cell: (d) => <CaseLink id={d.caseId} /> },
+              {
+                head: 'Reminders',
+                phone: 'hide',
+                cell: (d) => (d.reminderDays.length ? `${d.reminderDays.join(', ')} days before` : <span className="muted">None</span>),
+              },
+              {
+                head: 'Status',
+                cell: (d) => (
+                  <>
+                    <span className={`status status-${deadlineState(d, now)}`}>{DEADLINE_STATE_LABEL[deadlineState(d, now)]}</span>
+                    {d.origin === 'official' && <span className="sub">{d.confirmed ? 'Checked against certificate' : 'Not checked against certificate'}</span>}
+                  </>
+                ),
+              },
+              { head: 'Actions', cell: (d) => <div className="row-actions">{actions(d)}</div> },
+            ]}
+          />
         )}
       </section>
 
       <section className="block">
-        <h2>Reminders outside this browser</h2>
+        <h2>Get reminders on your phone</h2>
         <p className="fieldset-hint">
-          Reminders here appear only while the workspace is open, because nothing runs on a server. For alerts on your phone or computer, add your deadlines to your
-          own calendar. The file holds case references and deadline names, and goes wherever your calendar syncs.
+          Owed can only remind you while it’s open. To get an alert any time, download this file and open it in your calendar. It contains your case references and deadline
+          names, so they’ll go wherever your calendar syncs.
         </p>
         <button
           type="button"

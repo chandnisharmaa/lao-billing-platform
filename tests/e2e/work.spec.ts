@@ -31,7 +31,7 @@ test('an hours request stays locked until every section is read and approved', a
     await page.getByRole('button', { name: 'Save section' }).click();
   }
   for (const box of await page.locator('.draft-section').getByRole('checkbox').all()) await box.check();
-  await page.getByLabel('I have reviewed the entire draft').check();
+  await page.getByLabel('I have read the whole draft').check();
   await page.getByLabel('Lawyer’s name').fill('A. Lawyer');
   await page.getByRole('button', { name: 'Approve the draft' }).click();
   await expect(page.getByRole('heading', { name: 'Approved' })).toBeVisible();
@@ -54,7 +54,7 @@ test('deadlines are calculated per certificate, confirmed, moved, done and expor
   await page.goto(workspace('deadlines'));
   const row = page.getByRole('region', { name: 'Deadlines' }).getByRole('row', { name: /First billing deadline/ });
   await expect(row).toContainText('Aug 5, 2027');
-  await expect(row).toContainText('Not confirmed');
+  await expect(row).toContainText('Not checked against certificate');
 
   // The certificate date was wrong: the saved dates are offered a move, not moved silently.
   await page.getByRole('link', { name: 'A-1' }).first().click();
@@ -66,9 +66,9 @@ test('deadlines are calculated per certificate, confirmed, moved, done and expor
   await page.goto(workspace('deadlines'));
   await expect(row).toContainText('Sep 5, 2027');
   await row.getByRole('button', { name: 'Matches certificate' }).click();
-  await expect(row).toContainText('Confirmed');
+  await expect(row).toContainText('Checked against certificate');
 
-  await page.getByRole('button', { name: 'Something happened on a file' }).click();
+  await page.getByRole('button', { name: 'Work out a deadline' }).click();
   const event = page.getByRole('form', { name: 'Work out a deadline from an event' });
   await event.getByLabel('What happened').selectOption({ label: 'LAO settled an account' });
   await event.getByLabel('On what date').fill('2026-12-01');
@@ -120,8 +120,8 @@ test('rules can be searched, and a change follows through to the review', async 
 test('the dashboard links to live work', async ({ page }) => {
   const errors = watchErrors(page);
   await loadDemo(page);
-  await expect(page.locator('.figures')).toContainText('3Cases tracked'.slice(1));
-  for (const name of ['Upcoming deadlines', 'Cases needing attention', 'Logs awaiting review', 'Requests in progress', 'Recent activity'])
+  await expect(page.locator('.figures')).toContainText('Open cases');
+  for (const name of ['Upcoming deadlines', 'Cases needing attention', 'Logs to review', 'Hours requests', 'Recent activity'])
     await expect(page.getByRole('heading', { name })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Work logs' }).getByText('Demonstration', { exact: true })).toBeVisible();
   await page.getByRole('region', { name: 'Work logs' }).getByRole('link', { name: /Demonstration log/ }).click();

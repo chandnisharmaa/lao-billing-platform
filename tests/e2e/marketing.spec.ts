@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { overflow, watchErrors } from './helpers';
+import { addCase, overflow, watchErrors, workspace } from './helpers';
 
 test('tells the story in order and leads to the workspace', async ({ page }) => {
   const errors = watchErrors(page);
@@ -17,7 +17,6 @@ test('tells the story in order and leads to the workspace', async ({ page }) => 
 test('reveals each section as it is reached, once', async ({ page }) => {
   await page.goto('/');
   const last = page.locator('.final h2');
-  await expect(page.locator('.hero h1')).toHaveClass(/is-in/);
   expect(await last.evaluate((el) => getComputedStyle(el).opacity)).toBe('0');
   await expect(page.locator('.privacy h2')).not.toHaveClass(/is-in/);
   await last.scrollIntoViewIfNeeded();
@@ -44,16 +43,50 @@ test('never shows content and then takes it away', async ({ page }) => {
   expect(new Set(await page.evaluate(() => (window as unknown as { seen: number[] }).seen))).toEqual(new Set([0]));
 });
 
-test('staggers within a group and moves only opacity and position', async ({ page }) => {
+test('moves only opacity and position, and never makes body text wait', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.hero-note')).toHaveClass(/is-in/);
-  const style = await page.locator('.hero-note').evaluate((el) => {
+  await page.locator('.sheet').scrollIntoViewIfNeeded();
+  const note = page.locator('.sheet-note').nth(1);
+  await expect(note).toHaveClass(/is-in/);
+  const style = await note.evaluate((el) => {
     const s = getComputedStyle(el);
     return { delay: parseFloat(s.transitionDelay), properties: s.transitionProperty };
   });
   expect(style.delay).toBeGreaterThan(0.1);
   expect(style.delay).toBeLessThan(1);
   expect(style.properties).toBe('opacity, transform');
+  await expect(page.locator('p[data-reveal], .hero [data-reveal]')).toHaveCount(0);
+});
+
+test('explains what 0.4 hours means, in minutes and dollars', async ({ page }) => {
+  await page.goto('/');
+  const answer = page.locator('.dial output');
+  await expect(answer).toContainText('24 minutes');
+  await expect(answer).toContainText('$50.54');
+  const slider = page.getByRole('slider', { name: 'Drag to try another amount' });
+  await expect(slider).toBeInViewport();
+  await slider.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(answer).toContainText('0.5 hours is30 minutes');
+  await expect(slider).toHaveAttribute('aria-valuetext', '0.5 hours, 30 minutes, $63.18');
+  await expect(page.locator('.dial .is-on')).toHaveCount(5);
+  await page.keyboard.press('End');
+  await expect(answer).toContainText('1.0 hour is1 hour$126.35');
+});
+
+test('the sample data link opens a filled app, and leaves existing work alone', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Look around with sample data' }).first().click();
+  await expect(page.getByText('You’re looking at demonstration data.')).toBeVisible();
+  await expect(page).toHaveURL(/#\/dashboard$/);
+  await page.goto(workspace('settings'));
+  await page.getByRole('button', { name: 'Remove demonstration data' }).click();
+  await addCase(page, { reference: 'MINE-1' });
+  await page.goto(workspace('dashboard?demo=1'));
+  await expect(page).toHaveURL(/#\/dashboard$/);
+  await page.goto(workspace('cases'));
+  await expect(page.getByRole('link', { name: 'MINE-1' })).toBeVisible();
+  await expect(page.getByText('You’re looking at demonstration data.')).toBeHidden();
 });
 
 test('shows everything at once when motion is reduced', async ({ browser }) => {
@@ -67,9 +100,10 @@ test('the log preview and deadline calculator respond', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Voicemail' }).click();
   await expect(page.locator('.preview-note')).toContainText('not to bill for voicemail messages');
+  await expect(page.locator('.preview-note')).toBeInViewport();
   await page.getByLabel('Certificate issue date').fill('2013-02-05');
-  await expect(page.locator('.timeline')).toContainText('August 5, 2014');
-  await expect(page.locator('.timeline')).toContainText('August 5, 2016');
+  await expect(page.locator('.deadlines-answer')).toContainText('August 5, 2014');
+  await expect(page.locator('.deadlines-answer')).toContainText('August 5, 2016');
   await page.getByLabel('Certificate issue date').fill('');
   await expect(page.getByText('Enter a full date to see the deadlines.')).toBeVisible();
 });
@@ -89,6 +123,6 @@ test('keeps to plain claims', async ({ page }) => {
     const text = await page.locator('body').innerText();
     expect(text).not.toMatch(/AI[- ]powered|revolutionary|cutting[- ]edge|next[- ]generation|guarantee|100%|bank[- ]grade|military[- ]grade|completely secure|student project|prototype|experiment|testimonial/i);
     expect(text).not.toMatch(/\p{Extended_Pictographic}/u);
-    expect(text).toContain('not affiliated with');
+    expect(text).toContain('Legal Aid Ontario did not make it, does not run it and has not endorsed it.');
   }
 });

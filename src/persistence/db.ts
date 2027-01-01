@@ -2,6 +2,7 @@
  * A thin promise wrapper over IndexedDB. IndexedDB belongs to this site's origin in this
  * browser profile; nothing here can reach a network.
  */
+/** Keeps the product's first name on purpose. A new name would hide work that people have already saved. */
 export const DB_NAME = 'tenths-workspace';
 export const DB_VERSION = 1;
 

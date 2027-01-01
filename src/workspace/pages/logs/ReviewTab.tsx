@@ -21,12 +21,15 @@ const FILTERS: { value: Filter; label: string }[] = [
 ];
 
 const PAGE = 150;
+const PHONE = '(max-width: 47rem)';
 
 export function ReviewTab({ log, review, change }: { log: WorkLog; review: Review; change: (log: WorkLog) => void }) {
   const book = useRuleBook();
   const [filter, setFilter] = useState<Filter>('all');
   const [limit, setLimit] = useState(PAGE);
   const panel = useRef<HTMLDivElement>(null);
+  // On a phone the list and the entry take turns on the screen. Wider screens show both.
+  const [reading, setReading] = useState(false);
 
   const { byEntry, whole } = useMemo(() => {
     const map = new Map<string, ReviewItem[]>();
@@ -51,7 +54,20 @@ export function ReviewTab({ log, review, change }: { log: WorkLog; review: Revie
 
   const select = (id: string, reveal = true) => {
     setSelected(id);
-    if (reveal && window.matchMedia('(max-width: 74rem)').matches) requestAnimationFrame(() => panel.current?.scrollIntoView({ block: 'start' }));
+    setReading(true);
+    if (!reveal || !window.matchMedia('(max-width: 74rem)').matches) return;
+    requestAnimationFrame(() => {
+      panel.current?.scrollIntoView({ block: 'start' });
+      if (window.matchMedia(PHONE).matches) panel.current?.querySelector('h2')?.focus({ preventScroll: true });
+    });
+  };
+  const backToList = () => {
+    setReading(false);
+    requestAnimationFrame(() => {
+      const row = document.getElementById(`row-${selected}`);
+      row?.scrollIntoView({ block: 'center' });
+      row?.querySelector('button')?.focus({ preventScroll: true });
+    });
   };
   // Moving between flags should bring the row into view in the table as well.
   useEffect(() => {
@@ -65,7 +81,7 @@ export function ReviewTab({ log, review, change }: { log: WorkLog; review: Revie
   const count = (f: Filter) => (f === 'all' ? log.entries.length : f === 'open' ? review.open.total : review.open[f]);
 
   return (
-    <>
+    <div className={reading ? 'review-tab is-reading' : 'review-tab'}>
       {whole.length > 0 && (
         <section className="block whole-log" aria-labelledby="whole-heading">
           <h2 id="whole-heading">About the whole log</h2>
@@ -117,7 +133,6 @@ export function ReviewTab({ log, review, change }: { log: WorkLog; review: Revie
               <tr role="row">
                 <th role="columnheader" scope="col">No.</th>
                 <th role="columnheader" scope="col">Date</th>
-                <th role="columnheader" scope="col">Person, time</th>
                 <th role="columnheader" scope="col">Description</th>
                 <th role="columnheader" scope="col" className="num">Hours</th>
                 <th role="columnheader" scope="col">Flags</th>
@@ -142,10 +157,9 @@ export function ReviewTab({ log, review, change }: { log: WorkLog; review: Revie
                         {e.position}
                       </button>
                     </td>
-                    <td role="cell" className="nowrap">{c.date ? formatDate(c.date, 'short') : <span className="missing">{c.dateText || 'Missing'}</span>}</td>
-                    <td role="cell" className="who">
-                      {c.timekeeper}
-                      {times && <span className="sub">{times}</span>}
+                    <td role="cell" className="when">
+                      {c.date ? formatDate(c.date, 'short') : <span className="missing">{c.dateText || 'Missing'}</span>}
+                      {(c.timekeeper || times) && <span className="sub">{[c.timekeeper, times].filter(Boolean).join(', ')}</span>}
                     </td>
                     <td role="cell" className="what">
                       {c.description ? <TextWithBlanks text={c.description} /> : <span className="missing">Missing</span>}
@@ -171,7 +185,7 @@ export function ReviewTab({ log, review, change }: { log: WorkLog; review: Revie
               })}
               {visible.length === 0 && (
                 <tr role="row">
-                  <td role="cell" colSpan={6} className="muted">
+                  <td role="cell" colSpan={5} className="muted">
                     Nothing left under this filter.
                   </td>
                 </tr>
@@ -187,6 +201,9 @@ export function ReviewTab({ log, review, change }: { log: WorkLog; review: Revie
           )}
         </div>
         <div ref={panel} className="panel-slot">
+          <button type="button" className="btn-quiet to-list" onClick={backToList}>
+            ← All entries
+          </button>
           {entry ? (
             <EntryPanel key={entry.id} log={log} entry={entry} items={byEntry.get(entry.id) ?? []} book={book} change={change} select={select} previous={previous} next={next} />
           ) : (
@@ -194,6 +211,6 @@ export function ReviewTab({ log, review, change }: { log: WorkLog; review: Revie
           )}
         </div>
       </div>
-    </>
+    </div>
   );
 }
