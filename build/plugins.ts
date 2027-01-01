@@ -49,7 +49,7 @@ function contact(): string {
   const { legalName, email, address, issues } = BUSINESS;
   const lines: string[] = [];
   if (legalName) lines.push(`${BRAND.name} is run by ${esc(legalName)}${address ? `, ${esc(address)}` : ''}.`);
-  if (email) lines.push(`Email <a href="mailto:${esc(email)}">${esc(email)}</a>.`);
+  if (email) lines.push(`Email <a href="mailto:${esc(email)}">${esc(email)}</a>. Please leave out your clients’ names and details.`);
   else
     lines.push(
       `Write to us on <a href="${esc(issues)}" rel="noopener noreferrer">the project’s GitHub page</a>. Anyone can read what you post there, so never include a client’s name or details.`,

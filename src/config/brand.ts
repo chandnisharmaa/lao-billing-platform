@@ -12,7 +12,7 @@ export const BRAND = {
  */
 export const BUSINESS = {
   legalName: '',
-  email: '',
+  email: 'sharma.chandnii001@gmail.com',
   address: '',
   issues: 'https://github.com/chandnisharmaa/lao-billing-platform/issues',
   policiesUpdated: 'January 1, 2027',

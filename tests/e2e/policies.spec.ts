@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { BUSINESS } from '../../src/config/brand';
 import { loadDemo, workspace } from './helpers';
 
 test('the footer reaches every policy, and the policies read without scripts', async ({ page, browser }) => {
@@ -27,6 +28,13 @@ test('the policies answer what small sites get asked about', async ({ page }) =>
   for (const topic of ['Cookies', 'Deleting your information', 'Children', 'Contact', 'Last updated']) expect(privacy).toContain(topic);
   const terms = await text('/terms/');
   for (const topic of ['Price and refunds', 'doesn’t give legal advice', 'Governing law', 'Contact']) expect(terms).toContain(topic);
+});
+
+test('every policy page gives the contact email', async ({ page }) => {
+  for (const path of ['/privacy/', '/terms/', '/accessibility/']) {
+    await page.goto(path);
+    await expect(page.getByRole('link', { name: BUSINESS.email }), path).toHaveAttribute('href', `mailto:${BUSINESS.email}`);
+  }
 });
 
 test('the licences of everything that ships are published', async ({ request }) => {

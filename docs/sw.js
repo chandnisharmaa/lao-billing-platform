@@ -4,21 +4,21 @@
  * another site.
  */
 const PREFIX = 'owed-site-';
-const CACHE = `${PREFIX}786a34b9d073`;
+const CACHE = `${PREFIX}380e9fb551fc`;
 const FILES = [
   "accessibility/",
   "assets/instrument-sans-latin-wght-normal-C3if3YWj.woff2",
-  "assets/marketing-B6UDpE6w.js",
   "assets/marketing-Bg5cueKi.css",
+  "assets/marketing-gzrhd1sU.js",
+  "assets/pdf-C-tDHq6D.js",
   "assets/pdf-Dtn7RWci.js",
-  "assets/pdf-m22wU6Pp.js",
   "assets/pdf.worker.min-B5Yc7dP4.js",
   "assets/pdf.worker.min-ChrdkRVO.js",
   "assets/policy-KteIu4Tc.css",
   "assets/rates-CRZccl3x.css",
-  "assets/rates-DsZgXhbo.js",
+  "assets/rates-mkVonnae.js",
   "assets/source-serif-4-latin-wght-normal-BbGkfEy-.woff2",
-  "assets/workspace-BA3Ofe7g.js",
+  "assets/workspace-BDjdJNDn.js",
   "assets/workspace-rhTLl9Q0.css",
   "favicon.svg",
   "icons/apple-touch-icon.png",

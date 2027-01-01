@@ -132,11 +132,10 @@ Built ahead of log review because every check cites it.
   phone layout for the app with a tab bar, lists in place of wide tables and one entry at a time;
   installation to a home screen and offline use; privacy policy, terms, accessibility page and
   licence list; and a checklist with questions for a lawyer in `BEFORE_LAUNCH.md`.
-- **Works:** 216 unit tests and 52 browser tests pass. They now also cover the explainer, the phone
+- **Works:** 216 unit tests and 53 browser tests pass. They now also cover the explainer, the phone
   layout, offline use, the policy pages without scripts, and a check that the dollar rate matches the
   rules database. Backups made under the old name still restore.
 - **Found and fixed here:** the offline copy was ignored on servers that send a `Vary` header, and
   hidden radio buttons widened the log review page on a phone.
-- **Incomplete:** the policies have no business name or private contact, and no lawyer has reviewed
-  them. Owed is not in the App Store. It has not been tested on a real phone, in Safari or in Firefox.
+- **Incomplete:** the policies give a contact email but no business name, and no lawyer has reviewed them. Owed is not in the App Store. It has not been tested on a real phone, in Safari or in Firefox.
   The old typeface package is still listed in `package.json` but is no longer used or shipped.

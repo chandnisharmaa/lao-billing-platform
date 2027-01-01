@@ -71,8 +71,8 @@ npm run build && node scripts/make-shots.mjs
 ### Policies and contact details
 
 The privacy policy, terms and accessibility pages are plain HTML in `privacy/`, `terms/` and
-`accessibility/`. Who runs Owed and how to reach them come from `BUSINESS` in `src/config/brand.ts`,
-which still needs to be filled in. [notes/BEFORE_LAUNCH.md](notes/BEFORE_LAUNCH.md) lists what is
+`accessibility/`. Who runs Owed and how to reach them come from `BUSINESS` in `src/config/brand.ts`.
+The business name and address still need to be filled in. [notes/BEFORE_LAUNCH.md](notes/BEFORE_LAUNCH.md) lists what is
 left to do before promoting the site, with questions for a lawyer.
 
 ### Test

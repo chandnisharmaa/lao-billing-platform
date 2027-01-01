@@ -23,15 +23,15 @@ you promote the site.
 | Alt text, contrast, labels, keyboard | Tested on every screen at computer and phone sizes. Not yet tested by a screen reader user. |
 | Fonts, icons and images | Instrument Sans and Source Serif 4 are under the SIL Open Font License. The icons and logo were drawn for this project. The only photos are screenshots of Owed. Licences are published at `/licences.txt`. |
 | Children | The privacy policy and terms say Owed is for lawyers and people 18 and over. |
-| Unsubscribe link | Not needed. Owed sends no email. |
+| Unsubscribe link | Not needed. Owed sends no newsletters or marketing email. |
 | Data deletion | One log, one case or everything, in Settings. |
-| **Business details** | **Missing. Only you can supply them.** |
+| **Business details** | **A contact email is published. The business name and address are missing.** |
 
 ## What you need to do
 
-1. **Add who runs Owed and how to reach them.** Fill in `legalName`, `email` and `address` in
-   `src/config/brand.ts`. Until then the policies send people to the project's public GitHub page,
-   which isn't private.
+1. **Add who runs Owed.** Fill in `legalName`, and `address` if you want one shown, in
+   `src/config/brand.ts`. The policies already give a contact email. Keep an eye on that inbox, and
+   delete messages when someone asks, because the privacy policy says you will.
 2. **Check the name.** At least two App Store apps are already called Owed (an IOU tracker and its
    newer version), and getowed.ca is a Canadian benefits service. None of them does legal billing,
    but only a trademark search can tell you whether the name is safe.
