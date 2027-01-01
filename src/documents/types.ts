@@ -26,6 +26,8 @@ export interface ExtractedDocument {
   grids: Grid[];
   /** Running text, used when no table can be found. */
   lines: TextLine[];
+  /** Dated lines that fell outside every table. Shown so that nothing is dropped in silence. */
+  outside?: TextLine[];
   warnings: string[];
   pageCount?: number;
 }

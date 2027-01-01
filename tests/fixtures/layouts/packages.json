@@ -1,0 +1,134 @@
+{
+ "package.pdf": [
+  {
+   "date": "2026-01-20",
+   "hours": 0.3,
+   "timekeeper": "MS",
+   "description": "Various correspondence re next steps on parenting motion"
+  },
+  {
+   "date": "2026-01-21",
+   "hours": 0.4,
+   "timekeeper": "MS",
+   "description": "Draft letter to opposing counsel"
+  },
+  {
+   "date": "2026-01-26",
+   "hours": 1.5,
+   "timekeeper": "MS",
+   "description": "Review answer; correspondence re disclosure, 2025 tax return"
+  },
+  {
+   "date": "2026-02-02",
+   "hours": 0.5,
+   "timekeeper": "AB",
+   "description": "Prepare for conference"
+  },
+  {
+   "date": "2026-02-09",
+   "hours": 2.0,
+   "timekeeper": "AB",
+   "description": "Attend case conference before Justice Example; report to client"
+  }
+ ],
+ "name-first.pdf": [
+  {
+   "date": "2026-03-10",
+   "hours": 1,
+   "timekeeper": "AB",
+   "description": "Email to client"
+  },
+  {
+   "date": "2026-03-11",
+   "hours": 1,
+   "timekeeper": "AB",
+   "description": "Email to client"
+  },
+  {
+   "date": "2026-03-12",
+   "hours": 1,
+   "timekeeper": "AB",
+   "description": "Email to client"
+  },
+  {
+   "date": "2026-03-13",
+   "hours": 1,
+   "timekeeper": "AB",
+   "description": "Email to client"
+  },
+  {
+   "date": "2026-03-14",
+   "hours": 1,
+   "timekeeper": "AB",
+   "description": "Email to client"
+  },
+  {
+   "date": "2026-03-15",
+   "hours": 1,
+   "timekeeper": "AB",
+   "description": "Email to client"
+  },
+  {
+   "date": "2026-04-10",
+   "hours": 1,
+   "timekeeper": "AB",
+   "description": "Email to client"
+  },
+  {
+   "date": "2026-04-11",
+   "hours": 1,
+   "timekeeper": "AB",
+   "description": "Email to client"
+  },
+  {
+   "date": "2026-04-12",
+   "hours": 1,
+   "timekeeper": "AB",
+   "description": "Email to client"
+  },
+  {
+   "date": "2026-04-13",
+   "hours": 1,
+   "timekeeper": "AB",
+   "description": "Email to client"
+  },
+  {
+   "date": "2026-04-14",
+   "hours": 1,
+   "timekeeper": "AB",
+   "description": "Email to client"
+  },
+  {
+   "date": "2026-04-15",
+   "hours": 1,
+   "timekeeper": "AB",
+   "description": "Email to client"
+  }
+ ],
+ "hours-by-lawyer.pdf": [
+  {
+   "date": "2026-05-20",
+   "hours": 1.2,
+   "timekeeper": "MS",
+   "description": "Initial review of application"
+  },
+  {
+   "date": "2026-05-25",
+   "hours": 0.2,
+   "timekeeper": "AB",
+   "description": "Review emails re disclosure"
+  },
+  {
+   "date": "2026-05-27",
+   "hours": 4,
+   "timekeeper": "MS",
+   "description": "Call with client; edit answer"
+  },
+  {
+   "date": "2026-05-28",
+   "hours": 0.6,
+   "timekeeper": "AB",
+   "description": "Review notice of motion"
+  }
+ ]
+}

@@ -58,6 +58,9 @@ export interface Reading {
   blankDates: number;
   assumedAfternoon: number;
   truncated: boolean;
+  /** Progress through dates written without a year. */
+  lastMonth: number | null;
+  yearsOn: number;
 }
 
 /* --------------------------------------------------------------- tables */
@@ -75,6 +78,12 @@ export function planTables(doc: ExtractedDocument): TablePlan[] {
     if (plan.headerRow === null && previous.headerRow !== null && plan.roles.length === previous.roles.length) plan.roles = [...previous.roles];
   }
   plans.forEach((p) => (p.include = usable(p.roles)));
+  // Beside a docket, a table with no dates at all is a fee summary or a claim form.
+  const dated = (p: TablePlan) => {
+    const at = p.roles.indexOf('date');
+    return at >= 0 && p.grid.rows.some((r, i) => i !== p.headerRow && isDateCell(r.cells[at] ?? ''));
+  };
+  if (plans.some((p) => p.include && dated(p))) plans.filter((p) => !dated(p)).forEach((p) => (p.include = false));
   return plans;
 }
 
@@ -114,17 +123,25 @@ const emptyFields = (): EntryFields => ({
 
 export function readDocument(doc: ExtractedDocument, plans: TablePlan[], options: ReadingOptions): Reading {
   const reading: Reading = {
-    entries: [], setAside: [], ambiguousDates: 0, missingYears: 0, blankDates: 0, assumedAfternoon: 0, truncated: false,
+    entries: [], setAside: [], ambiguousDates: 0, missingYears: 0, blankDates: 0, assumedAfternoon: 0, truncated: false, lastMonth: null, yearsOn: 0,
   };
   const active = plans.filter((p) => p.include);
   if (active.length) active.forEach((p) => readTable(p, plans.indexOf(p), options, reading));
   else readLines(doc.lines, options, reading);
+  for (const line of active.length ? (doc.outside ?? []) : []) {
+    const key = `outside:${line.number}`;
+    if (options.keepRows.includes(key)) readLines([line], { ...options, keepRows: [`line:${line.number}`] }, reading);
+    else reading.setAside.push({ key, row: line.number, ...(line.page ? { page: line.page } : {}), text: line.text, reason: 'Outside the docket table' });
+  }
   if (reading.entries.length > MAX_ENTRIES) {
     reading.entries.length = MAX_ENTRIES;
     reading.truncated = true;
   }
   return reading;
 }
+
+/** PCLaw prints "Lawyer: 53 1.00 Hrs X 290.00" in front of every explanation. It repeats other columns. */
+const BILLING_PREFIX = /^Lawyer: \d+ [\d.]+ Hrs X [\d.,]+\s*/i;
 
 function applyDate(fields: EntryFields, text: string, options: ReadingOptions, reading: Reading) {
   fields.dateText = text;
@@ -133,12 +150,22 @@ function applyDate(fields: EntryFields, text: string, options: ReadingOptions, r
   fields.date = match.date;
   if (match.ambiguous) reading.ambiguousDates += 1;
   if (match.missingYear) reading.missingYears += 1;
+  if (match.missingYear && match.date && options.year) {
+    // "Dec 19" then "Jan 8" has passed into a new year. A jump back the other way returns.
+    const month = Number(match.date.slice(5, 7));
+    const from = reading.lastMonth;
+    if (from && from - month >= 6) reading.yearsOn += 1;
+    else if (from && month - from >= 6 && reading.yearsOn > 0) reading.yearsOn -= 1;
+    reading.lastMonth = month;
+    if (reading.yearsOn) fields.date = matchDate(text, { order: options.dateOrder, year: options.year + reading.yearsOn })?.date ?? null;
+  }
 }
 
 function readTable(plan: TablePlan, tableIndex: number, options: ReadingOptions, reading: Reading) {
   const at = (row: GridRow, role: ColumnRole) => {
-    const i = plan.roles.indexOf(role);
-    return i < 0 ? '' : (row.cells[i] ?? '').trim();
+    // Several lawyers can each have an hours column, with one filled in on each row.
+    const i = plan.roles.findIndex((r, n) => r === role && (row.cells[n] ?? '').trim() !== '');
+    return i < 0 ? '' : row.cells[i]!.trim();
   };
   const header = plan.headerRow === null ? null : plan.grid.rows[plan.headerRow]!.cells.join('|').toLowerCase();
   let lastDate = '';
@@ -152,7 +179,7 @@ function readTable(plan: TablePlan, tableIndex: number, options: ReadingOptions,
 
     const key = `${tableIndex}:${row.number}`;
     const dateText = at(row, 'date');
-    const description = at(row, 'description');
+    const description = at(row, 'description').replace(BILLING_PREFIX, '');
     const hoursText = at(row, 'hours');
     const range = plan.roles.includes('range') ? parseTimeRange(at(row, 'range')) : parseTimePair(at(row, 'start'), at(row, 'end'));
     const amount = parseAmount(at(row, 'amount'));
@@ -173,6 +200,7 @@ function readTable(plan: TablePlan, tableIndex: number, options: ReadingOptions,
         }
         return setAside('No date, time or hours');
       }
+      if (!dateText && !description && at(row, 'timekeeper') === '') return setAside('Looks like a total');
       if (!description && !hasTime && amount === null && !matchDate(dateText, { order: options.dateOrder, year: 2000 }))
         return setAside('Not readable as an entry');
     }

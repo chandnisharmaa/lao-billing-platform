@@ -24,22 +24,22 @@ export const ROLE_LABEL: Record<ColumnRole, string> = {
 };
 
 const HEADERS: [ColumnRole | 'time', RegExp][] = [
-  ['date', /^(service |docket |entry |work )?date( of (service|work))?$|^dates?$|^day$/],
+  ['date', /^(service |docket |entry |time entry |work |activity |transaction |tran )?date( (of (service|work)|worked|performed))?$|^dates?$|^day$/],
   [
     'description',
-    /^(description|descriptions|details?|particulars|narrative|explanation|activity|activities|tasks?|services?|memo)( of (services?|work|activity|activities|tasks?))?( (provided|performed|rendered|details?|description|completed))?$|^work( (performed|done|completed|description))?$|^(service|task|activity|docket|entry) (description|details?|notes?)$/,
+    /^(description|descriptions|details?|particulars|narrative|explanation|activity|activities|tasks?|services?|memo)( of (services?|work|activity|activities|tasks?))?( (provided|performed|rendered|details?|description|completed))?$|^work( (performed|done|completed|description))?$|^(service|task|activity|docket|entry|time entry|work) (description|desc|details?|notes?)$|^fees? ?\/ ?time$|^description of (the )?(activity|work|services?)( .*)?$|^desc\.?$/,
   ],
   ['start', /^(from|start|started|begin|began|time in|in)( time)?$|^time (from|started|start)$/],
   ['end', /^(to|end|ended|finish|finished|stop|time out|out)( time)?$|^time (to|ended|end)$/],
   ['range', /^times? of day$|^times$|^(from|start) ?(-|–|\/|to) ?(to|end|finish)$|^start (and|&) end( times?)?$/],
-  ['hours', /^(actual |billable |billed |total |docketed )?(hours|hrs|hour|hr)( (billed|worked|docketed|spent|claimed))?$|^duration( \(.*\))?$|^time spent$|^(qty|quantity|units)$|^tenths$|^(hours|time) \((hours|hrs|decimal|tenths)\)$/],
+  ['hours', /^(actual |billable |billed |total |docketed )?(hours|hrs|hour|hr)( (billed|worked|docketed|spent|claimed))?$|^duration( \(.*\))?$|^time spent$|^(qty|quantity|units)$|^tenths$|^(hours|time) \((hours|hrs|decimal|tenths)\)$|^[a-z]{1,4} (hours|hrs)$/],
   ['time', /^time$/],
   [
     'timekeeper',
-    /^(lawyer|solicitor|counsel|timekeeper|time keeper|initials?|by|who|staff|person|provider|performed by|done by|user|fee ?earner|lawyer\/clerk|service provider|attorney|professional)( ?(#|no|no\.|number|name|id|initials?))?$/,
+    /^(working |billing |responsible )?(lawyer|lwyr|solicitor|counsel|timekeeper|time keeper|tkpr|tmkpr|atty|initials?|by|who|staff|person|provider|performed by|done by|user|fee ?earner|lawyer\/clerk|service provider|attorney|professional|name)( ?(#|no|no\.|number|name|id|initials?))?$/,
   ],
-  ['amount', /^(amount|fees?|value|total|billed amount|cost|charge|extended|total fees?|amount billed)( ?\(?(\$|cad)\)?)?$/],
-  ['ignore', /^(rate|hourly rate|code|task code|activity code|type|category|matter|file|file no|file number|client|item|no|#|entry|entry no|hst|tax|notes?|remarks|comments?|status|billable)$/],
+  ['amount', /^(amount|amt|fees?|value|total|billed amount|cost|charge|extended|total fees?|amount billed|rev amt|to ?bill amt)( ?\(?(\$|cad)\)?)?$|^billable \(\$\)$/],
+  ['ignore', /^(rate( \(\$\))?|hourly rate|phase( desc)?|position|firm|bill ?#|invoice( ?#)?|inv ?#|objections?|code|task code|activity code|type|category|matter|file|file no|file number|client|item|no|#|entry|entry no|hst|tax|notes?|remarks|comments?|status|billable)$/],
 ];
 
 export function normalizeHeader(text: string): string {
@@ -51,6 +51,9 @@ export function headerRole(text: string): ColumnRole | 'time' | null {
   if (!value || value.length > 40) return null;
   return HEADERS.find(([, pattern]) => pattern.test(value))?.[0] ?? null;
 }
+
+/** "JCS Hours", "FZ Hours": one hours column for each lawyer. Only one is filled in on any row. */
+export const isPersonalHours = (text: string) => /^[a-z]{1,4} (hours|hrs)$/.test(normalizeHeader(text)) && !/^(rev|act|bill|std|tot) /.test(normalizeHeader(text));
 
 /** How header-like a row is: the number of distinct working columns it names. */
 export function headerScore(cells: string[]): number {
@@ -68,7 +71,16 @@ export function inferRoles(header: string[] | null, rows: string[][]): ColumnRol
   const column = (i: number) => rows.map((r) => r[i] ?? '').filter(Boolean);
   const roles: (ColumnRole | null)[] = Array.from({ length: width }, () => null);
   const taken = new Set<ColumnRole>();
+  const average = (i: number) => column(i).reduce((n, v) => n + v.length, 0) / (column(i).length || 1);
+  // "Task" and "Narrative" can both name a description. The one that holds the sentences is it.
+  const describing = header?.map((text, i) => (headerRole(text) === 'description' ? i : -1)).filter((i) => i >= 0) ?? [];
+  const described = describing.sort((a, b) => average(b) - average(a))[0];
   const assign = (i: number, role: ColumnRole) => {
+    if (role === 'description' && described !== undefined && describing.length > 1 && i !== described) return;
+    if (role === 'hours' && taken.has(role) && header && isPersonalHours(header[i] ?? '') && header.some((h, n) => n < i && isPersonalHours(h))) {
+      roles[i] = role;
+      return;
+    }
     if (role !== 'ignore' && taken.has(role)) return;
     roles[i] = role;
     taken.add(role);

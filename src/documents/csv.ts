@@ -70,6 +70,13 @@ export function extractCsv(bytes: Uint8Array): ExtractedDocument {
   return { kind: 'csv', grids: [{ label: 'File', rows }], lines: [], warnings: [] };
 }
 
+const LIGATURES: Record<string, string> = { '\ufb00': 'ff', '\ufb01': 'fi', '\ufb02': 'fl', '\ufb03': 'ffi', '\ufb04': 'ffl', '\ufb05': 'st', '\ufb06': 'st' };
+
+/** Tidies spacing and removes characters that can't be seen, which would otherwise spoil a number or a word. */
 export function cleanCell(value: string): string {
-  return value.replace(/[\s\u00a0]+/g, ' ').trim();
+  return value
+    .replace(/[\u0000-\u0008\u000e-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff\ufffd\ue000-\uf8ff]/g, '')
+    .replace(/[\ufb00-\ufb06]/g, (c) => LIGATURES[c]!)
+    .replace(/[\s\u00a0]+/g, ' ')
+    .trim();
 }

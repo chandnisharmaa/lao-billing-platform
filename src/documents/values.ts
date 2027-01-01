@@ -16,6 +16,8 @@ const MONTH = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?
 const WEEKDAY = '(?:(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)(?:day)?\\.?,?\\s+)?';
 
 const ISO_LIKE = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?!\d)/;
+/** 20260305, as some billing programs print it. */
+const COMPACT = /^((?:19|20)\d{2})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])(?!\d)/;
 const NUMERIC = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4}|\d{2})(?!\d)/;
 const MONTH_DAY = new RegExp(`^${WEEKDAY}${MONTH}[\\s-]*(\\d{1,2})(?:st|nd|rd|th)?(?!\\d)(?:[\\s,/-]+['’]?(\\d{4}|\\d{2})(?!\\d|[:.]\\d))?`, 'i');
 const DAY_MONTH = new RegExp(`^${WEEKDAY}(\\d{1,2})(?:st|nd|rd|th)?[\\s-]+(?:of\\s+)?${MONTH}(?:[\\s,/-]+['’]?(\\d{4}|\\d{2})(?!\\d|[:.]\\d))?`, 'i');
@@ -31,7 +33,8 @@ export interface DateMatch {
 }
 
 function fullYear(y: string): number {
-  return y.length === 2 ? 2000 + Number(y) : Number(y);
+  // Nobody docketed time in 2091.
+  return y.length === 2 ? Number(y) + (Number(y) >= 70 ? 1900 : 2000) : Number(y);
 }
 
 function build(y: number, m: number, d: number): ISODate | null {
@@ -41,7 +44,7 @@ function build(y: number, m: number, d: number): ISODate | null {
 /** Reads a date at the start of the text, or null when there is none. */
 export function matchDate(input: string, options: DateOptions): DateMatch | null {
   const text = input.trim();
-  let m = ISO_LIKE.exec(text);
+  let m = ISO_LIKE.exec(text) ?? COMPACT.exec(text);
   if (m) return { date: build(Number(m[1]), Number(m[2]), Number(m[3])), text: m[0] };
   m = NUMERIC.exec(text);
   if (m) {
