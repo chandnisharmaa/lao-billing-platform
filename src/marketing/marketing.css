@@ -203,8 +203,40 @@
 .dial input {
   width: 100%;
   height: 2rem;
-  accent-color: #ff7a6b;
+  appearance: none;
+  background: none;
   cursor: grab;
+}
+
+/* Browsers draw sliders very differently, and some lose the track on navy. These rules can't be
+   combined: a browser drops a whole rule when it meets another's part name. */
+.dial input::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, #ff7a6b var(--filled), #5d7296 var(--filled));
+}
+
+.dial input::-webkit-slider-thumb {
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  appearance: none;
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+.dial input::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, #ff7a6b var(--filled), #5d7296 var(--filled));
+}
+
+.dial input::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: #ffffff;
 }
 
 .dial input:focus-visible {

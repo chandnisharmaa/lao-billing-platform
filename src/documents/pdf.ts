@@ -286,8 +286,16 @@ function stackHeading(heading: Heading, lines: PdfLine[], at: number, used: Set<
       if (Math.abs(line.y - last.y) > heading.line.size * 1.7 || Math.abs(line.y - heading.line.y) > heading.line.size * 3.2 || holdsDate(line) || line.items.some((c) => isHoursCell(c.text))) break;
       near.push(line);
     }
-  if (!near.length) return heading;
   const overlaps = (a: PdfItem, b: PdfItem) => Math.min(a.right, b.right) - Math.max(a.x, b.x) > 0;
+  // "Entry #, Explanation, Type" under "Date, Fee / Time, Working Lawyer" is a second row of
+  // headings, for entries that take two lines. Nothing in it finishes a heading above.
+  const secondRow = near.findIndex((line) => {
+    if (line.y < heading.line.y || line.items.length < 2 || !line.items.every((i) => headerRole(i.text) !== null)) return false;
+    const pairs = line.items.flatMap((i) => heading.cells.filter((c) => overlaps(c, i)).map((c) => headerRole(`${c.text} ${i.text}`)));
+    return pairs.length > 0 && pairs.every((role) => role === null);
+  });
+  if (secondRow >= 0) near.length = secondRow;
+  if (!near.length) return heading;
   const stacks: PdfItem[][] = [];
   for (const item of near.sort((a, b) => a.y - b.y).flatMap((l) => l.items)) {
     const stack = stacks.find((s) => s.some((c) => overlaps(c, item)));
@@ -534,6 +542,15 @@ function buildTable({ heading, pages, fresh }: Section, outside: PdfLine[]): Bui
   const continuing = (b: BodyLine) => wordsAt >= 0 && b.cells.every((c, i) => (i === wordsAt) === (c !== '')) && edges.some((x) => Math.abs(x - b.left!) < 1);
   const kept = bodies
     .map((body) => body.filter((b) => !b.line.running || continuing(b)))
+    .map((body) => {
+      // "Summary of fees", standing apart below the last dated entry, opens something else.
+      const last = body.map(dated).lastIndexOf(true);
+      const label = (b: BodyLine, i: number) => i > last && !b.anchor && b.left === null && b.line.y - body[i - 1]!.line.y > b.line.size * 2;
+      const end = alwaysDated && last >= 0 ? body.findIndex(label) : -1;
+      if (end < 0) return body;
+      outside.push(...body.slice(end).map((b) => b.line));
+      return body.slice(0, end);
+    })
     .map((body, i) => {
       const isTotal = (b: BodyLine[] | undefined) => b?.length === 1 && b[0]!.cells.some((c) => TOTAL_ROW.test(c));
       const afterTotal = bodies.slice(0, i).some((b) => isTotal(b) && b[0]!.line.page === body[0]?.line.page);
@@ -810,7 +827,8 @@ function groupRows(bodies: BodyLine[][], opening: Set<BodyLine>): BodyLine[][] {
   const opened = dated.filter((body) => opening.has(body[0]!));
   const opensLate = opened.filter((body) => body.length > 1 && !body[0]!.anchor).length;
   const endsLate = dated.filter((body) => body.length > 1 && !body.at(-1)!.anchor).length;
-  if (best && best.score >= 0.85) {
+  // A plain difference in spacing outweighs a few lines that fit no row, such as a fee summary below.
+  if (best && (best.score >= 0.85 || (best.ratio >= 1.4 && best.score >= 0.6))) {
     // When nearly every row opens with its date, the date is the surer sign of a new row.
     const wrapped = best.blocks.filter((block) => block.length > 1 && block.some((b) => b.anchor));
     const opensWithDate = wrapped.filter((block) => block[0]!.anchor).length;

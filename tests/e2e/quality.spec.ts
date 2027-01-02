@@ -157,3 +157,19 @@ test('says so when a save fails', async ({ page }) => {
   await page.getByRole('button', { name: 'Start a request for this case' }).click();
   await expect(page.getByRole('alert')).toContainText('storage for this site is full');
 });
+
+test('nothing is cut off at 400% zoom or with wide text spacing', async ({ browser }) => {
+  const pages = ['/', '/privacy/', '/terms/', ...PAGES.map(([path]) => workspace(path))];
+  // A 1280 pixel window at 400% has the room of a 320 pixel one.
+  const zoomed = await (await browser.newContext({ viewport: { width: 320, height: 256 } })).newPage();
+  const spaced = await (await browser.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
+  for (const page of [zoomed, spaced]) {
+    await loadDemo(page);
+    for (const path of pages) {
+      await page.goto(path);
+      if (page === spaced) await page.addStyleTag({ content: '*{line-height:1.5!important;letter-spacing:.12em!important;word-spacing:.16em!important}' });
+      await page.waitForTimeout(100);
+      expect(await overflow(page), `${path} ${page === spaced ? 'spaced' : 'zoomed'}`).toBe(0);
+    }
+  }
+});

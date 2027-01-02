@@ -129,7 +129,7 @@ It never supplies a fact. The uploaded file is stored as received and is never c
 - Scanned PDFs and photos cannot be read. There is no text recognition (OCR).
 - Older `.doc` and `.xls` files must be saved as `.docx` or `.xlsx` first.
 - Limits are 25 MB, 400 PDF pages and 5,000 entries a file. Unusual layouts can be misread, so a
-  check screen shows everything before it is saved.
+  check screen shows everything before it is saved. Files of more than 50,000 rows are cut there.
 
 **Checks and rules**
 
@@ -159,8 +159,8 @@ It never supplies a fact. The uploaded file is stored as received and is never c
 - On an iPhone, the home screen app and Safari keep separate storage. Use a backup to move work
   between them.
 
-**Tested in** Chromium only, including phone-sized screens. Firefox, Safari and real phones have not
-been tested.
+**Tested in** Chromium at every size, and by script in Firefox 162 and WebKitGTK 2.52, which uses the
+same engine as Safari. Safari itself and real phones have not been tested.
 
 ## How it is built
 

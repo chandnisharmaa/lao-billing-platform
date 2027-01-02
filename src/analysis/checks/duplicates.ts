@@ -59,11 +59,13 @@ export const DUPLICATE_CHECKS: Check[] = [
   {
     id: 'billed-elsewhere',
     rules: ['docket-no-resubmission'],
-    run: ({ entries, others }) =>
-      entries.flatMap((e): Flag[] => {
+    run: ({ entries, others }) => {
+      const keyOf = (date: string | null, hours: number | null, text: string) => `${date}|${hours}|${text}`;
+      const elsewhere = new Map(others.map((o) => [keyOf(o.date, o.hours, bare(o.description)), o] as const).reverse());
+      return entries.flatMap((e): Flag[] => {
         const text = bare(e.current.description);
         if (!text || !e.current.date) return [];
-        const match = others.find((o) => o.date === e.current.date && o.hours === e.current.hours && bare(o.description) === text);
+        const match = elsewhere.get(keyOf(e.current.date, e.current.hours, text));
         return match
           ? [
               {
@@ -77,17 +79,18 @@ export const DUPLICATE_CHECKS: Check[] = [
               },
             ]
           : [];
-      }),
+      });
+    },
   },
   {
     id: 'double-review',
     rules: ['docket-double-review'],
-    run: ({ entries }) =>
-      entries.flatMap((e): Flag[] => {
+    run: ({ entries }) => {
+      const byStaff = entries.filter((o) => assists(o) && /\b(review\w*|read|summari[sz]\w*|organi[sz]\w*|index\w*)\b/.test(fold(o.current.description)));
+      if (!byStaff.length) return [];
+      return entries.flatMap((e): Flag[] => {
         if (assists(e) || !/\b(review\w*|read|summari[sz]\w*)\b/.test(fold(e.current.description))) return [];
-        const other = entries.find(
-          (o) => assists(o) && /\b(review\w*|read|summari[sz]\w*|organi[sz]\w*|index\w*)\b/.test(fold(o.current.description)) && similarity(o.current.description, e.current.description) >= 0.5,
-        );
+        const other = byStaff.find((o) => similarity(o.current.description, e.current.description) >= 0.5);
         return other
           ? [
               {
@@ -102,6 +105,7 @@ export const DUPLICATE_CHECKS: Check[] = [
               },
             ]
           : [];
-      }),
+      });
+    },
   },
 ];

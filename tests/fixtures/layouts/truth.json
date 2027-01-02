@@ -274,5 +274,71 @@
     "description": "Telephone call with s. 7 expenses for 2025; Review Form 13.1 financial statement, 42 pages"
    }
   ]
+ },
+ "short-with-summary.pdf": {
+  "dayFirst": false,
+  "monthFirst": false,
+  "rows": [
+   {
+    "date": "2025-06-02",
+    "hours": 0.5,
+    "timekeeper": "M. Singh",
+    "description": "Commissioned affidavit of child's lawyer; confirm dates"
+   },
+   {
+    "date": "2025-06-09",
+    "hours": 0.8,
+    "timekeeper": "48213K",
+    "description": "Correspondence with opposing counsel (J. O'Neil) re: disclosure; Research re case conference brief; finalize and serve; Attend client re parenting schedule"
+   },
+   {
+    "date": "2025-06-16",
+    "hours": 0.1,
+    "timekeeper": "AB",
+    "description": "Email to draft order, 3rd version; Correspondence with opposing counsel (J. O'Neil) re: disclosure"
+   },
+   {
+    "date": "2025-06-17",
+    "hours": 4.2,
+    "timekeeper": "48213K",
+    "description": "Commissioned affidavit of court filing #3391 and $250 fee"
+   },
+   {
+    "date": "2025-06-18",
+    "hours": 1.5,
+    "timekeeper": "48213K",
+    "description": "Telephone call with Société d'aide à l'enfance re access"
+   },
+   {
+    "date": "2025-06-18",
+    "hours": 0.5,
+    "timekeeper": "Chan, Lee",
+    "description": "Revise counsel re 2.5 days of trial time; Revise client - missed call, left no message; Correspondence with court filing #3391 and $250 fee"
+   },
+   {
+    "date": "2025-06-20",
+    "hours": 2.5,
+    "timekeeper": "CD",
+    "description": "Email to Exhibit 4.2 to affidavit"
+   },
+   {
+    "date": "2025-06-23",
+    "hours": 2.5,
+    "timekeeper": "48213K",
+    "description": "Research re draft order, 3rd version; Revise opposing counsel (J. O'Neil) re: disclosure"
+   },
+   {
+    "date": "2025-06-24",
+    "hours": 0.5,
+    "timekeeper": "AB",
+    "description": "Revise case conference brief; finalize and serve"
+   },
+   {
+    "date": "2025-06-25",
+    "hours": 4.2,
+    "timekeeper": "48213K",
+    "description": "Draft court filing #3391 and $250 fee; Attend court filing #3391 and $250 fee"
+   }
+  ]
  }
 }

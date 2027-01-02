@@ -67,17 +67,23 @@ export function surroundingsFor(log: WorkLog, state: Pick<AppState, 'cases' | 'l
   };
 }
 
+const sameFields = (a: Readonly<EntryFields>, b: EntryFields) => (Object.keys(a) as (keyof EntryFields)[]).every((key) => a[key] === b[key]);
+
 /**
  * Compares the flags on the working copy with those on the original. A flag that has gone was
  * resolved by an edit; one that remains is open unless the lawyer declined or overrode it.
  */
 export function reviewLog(log: WorkLog, around: ReviewSurroundings): Review {
   const now = analyse({ ...around, sortByDate: log.sortByDate, entries: log.entries.filter((e) => !e.excluded) });
-  const before = analyse({
-    ...around,
-    sortByDate: false,
-    entries: log.entries.map((e): LogEntry => ({ ...e, current: e.original as EntryFields })),
-  });
+  // Until something changes, the original gives the same flags, so there is no need to ask twice.
+  const untouched = !log.sortByDate && log.entries.every((e) => !e.excluded && sameFields(e.original, e.current));
+  const before = untouched
+    ? now
+    : analyse({
+        ...around,
+        sortByDate: false,
+        entries: log.entries.map((e): LogEntry => ({ ...e, current: e.original as EntryFields })),
+      });
   const current = new Set(now.map((f) => f.key));
   const items: ReviewItem[] = now.map((finding) => {
     const decision = log.decisions[finding.key] ?? null;

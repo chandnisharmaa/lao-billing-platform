@@ -147,3 +147,20 @@ Built ahead of log review because every check cites it.
   dashboard that no longer lists the same deadline twice.
 - **Moved, not lost:** details cut from the website (scanned files, GitHub's visitor logs, licences)
   are still in the app, the privacy policy and the terms.
+
+## Stage 13: Testing on real and made-up files
+
+- **Real dockets:** 24 public filings, most of them cost claims by Ontario lawyers to the Ontario
+  Energy Board, holding 3,662 entries whose dates and hours could be listed independently. The reader
+  found 25% of them at first and 3,661 now. The filings name real people, so they are not kept here.
+- **Made-up files:** 1,520 logs with 35,760 entries in CSV, Excel, Word and PDF, checked field by
+  field. One entry was wrong. In the last set, which was made after the work was finished, 10,030 of
+  10,038 were right, and the cause of the other eight was then fixed.
+- **Hostile files:** about 420 damaged, oversized or malicious files. None crashes or hangs the app.
+- **Also checked:** 12,069 certificates' deadlines against Python's calendar; 9,345 entries exported
+  and read back; 1,500 random requests, none of which could be exported unapproved; 2,058 random
+  clicks; a 5,000-entry log; and Firefox and WebKit.
+- **Found and fixed here:** PDFs holding letters, forms or several dockets lost most entries; an entry
+  could be taken for a page header and dropped; descriptions in two-line listings went to the next
+  entry; damaged PDFs and huge files crashed; conference calls counted as court; long logs were slow.
+- **Not tested:** dockets actually sent to LAO, Safari and real phones, and screen readers.

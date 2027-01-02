@@ -130,5 +130,31 @@
    "timekeeper": "AB",
    "description": "Review notice of motion"
   }
+ ],
+ "two-lines.pdf": [
+  {
+   "date": "2026-04-05",
+   "hours": 1.0,
+   "timekeeper": "MATTHEW EXAMPLE",
+   "description": "review answer of the respondent and consider claims for support; prepare reply dealing with disclosure;"
+  },
+  {
+   "date": "2026-04-05",
+   "hours": 2.4,
+   "timekeeper": "MADIHA SAMPLE",
+   "description": "review instructions to prepare motion for interim support; draft affidavit;"
+  },
+  {
+   "date": "2026-04-07",
+   "hours": 0.2,
+   "timekeeper": "MADIHA SAMPLE",
+   "description": "emails with counsel re draft order;"
+  },
+  {
+   "date": "2026-04-12",
+   "hours": 1.4,
+   "timekeeper": "MATTHEW EXAMPLE",
+   "description": "prepare for and attend meeting with client to discuss next steps on settlement;"
+  }
  ]
 }

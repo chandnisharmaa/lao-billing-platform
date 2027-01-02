@@ -39,6 +39,10 @@ describe('dockets inside larger documents', () => {
   it('reads compact dates, and an hours column for each lawyer', async () => {
     expect((await read('hours-by-lawyer.pdf')).rows).toEqual(packages['hours-by-lawyer.pdf']);
   });
+
+  it('gives each description in a two-line listing to its own entry', async () => {
+    expect((await read('two-lines.pdf')).rows).toEqual(packages['two-lines.pdf']);
+  });
 });
 
 describe('awkward columns', () => {

@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useState, type CSSProperties } from 'react';
 import { ExternalLink } from '../../components/ui';
 import { LAO } from '../../rules/links';
 import { inMinutes, TIER_ONE, worth } from '../../rules/rates';
@@ -46,6 +46,7 @@ export function HourDial() {
         max={10}
         value={pieces}
         aria-label="Hours"
+        style={{ '--filled': `${((pieces - 1) / 9) * 100}%` } as CSSProperties}
         aria-valuetext={`${hours.toFixed(1)} hours, ${inMinutes(hours)}, ${worth(hours)}`}
         onChange={(event) => setPieces(Number(event.target.value))}
       />

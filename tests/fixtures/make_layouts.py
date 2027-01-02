@@ -96,5 +96,38 @@ def hours_by_lawyer():
     truth['hours-by-lawyer.pdf'] = rows
 
 
-package(), name_first(), hours_by_lawyer()
+def two_lines():
+    """A fee listing that gives each entry two lines, the second with headings of its own."""
+    c = canvas.Canvas(OUT + 'two-lines.pdf', pagesize=letter)
+    c.setFont('Helvetica', 7.5)
+
+    def row(top, *cells):
+        for x, s in cells:
+            c.drawString(x, 792 - top, s)
+
+    row(48, (17, 'Date'), (74, 'Fee / Time'), (260, 'Working Lawyer'), (405, 'Hours'), (454, 'Amount'), (489, 'Inv#'), (528, 'Billing'))
+    row(57, (35, 'Entry #'), (74, 'Explanation'), (259, 'Type'))
+    row(69, (17, '1052'), (73, 'Example Client'))
+    row(78, (35, '10427'), (86, 'Re:'), (108, 'Parenting application'))
+    data = [
+        ('Apr 5/2026', '53', 'MATTHEW EXAMPLE', 1.0, '2318059', ['review answer of the respondent and consider', 'claims for support; prepare reply', 'dealing with disclosure;']),
+        ('Apr 5/2026', '77', 'MADIHA SAMPLE', 2.4, '2318060', ['review instructions to prepare motion for', 'interim support; draft affidavit;']),
+        ('Apr 7/2026', '77', 'MADIHA SAMPLE', 0.2, '2319544', ['emails with counsel re draft order;']),
+        ('Apr 12/2026', '53', 'MATTHEW EXAMPLE', 1.4, '2321107', ['prepare for and attend meeting with client to', 'discuss next steps on settlement;']),
+    ]
+    rows, top = [], 86
+    for date, code, who, hours, number, lines in data:
+        row(top, (17, date), (74, f'Lawyer: {code} {hours:.2f} Hrs X 126.35'), (260, code), (295, f'{code}   - {who}'), (409, f'{hours:.2f}'), (459, f'{hours * 126.35:.2f}'), (524, 'Unbilled'))
+        top += 8.5
+        row(top, (35, number), (259, 'Time'))
+        for line in lines:
+            row(top, (74, line))
+            top += 8.5
+        month, day, year = date.replace('/', ' ').split()
+        rows.append(entry(f'{year}-04-{int(day):02d}', hours, who, ' '.join(lines)))
+    c.save()
+    truth['two-lines.pdf'] = rows
+
+
+package(), name_first(), hours_by_lawyer(), two_lines()
 json.dump(truth, open(OUT + 'packages.json', 'w'), indent=1)
