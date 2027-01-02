@@ -1,4 +1,4 @@
-import { TryOwed, WORKSPACE_URL } from '../TryOwed';
+import { TryButton, WORKSPACE_URL } from '../TryButton';
 
 export function FinalCall() {
   return (
@@ -7,11 +7,11 @@ export function FinalCall() {
         <div>
           <h2 data-reveal>Try it on your next bill</h2>
           <p className="actions">
-            <TryOwed large />
+            <TryButton large />
             <a href={`${WORKSPACE_URL}#/dashboard?demo=1`}>Look around with sample data</a>
           </p>
           <p className="final-phone">
-            It works on your phone too. Open Owed in your phone’s browser and choose Add to Home Screen to use it like any other app.
+            It works on your phone too. Open Tenths in your phone’s browser and choose Add to Home Screen to use it like any other app.
           </p>
         </div>
         <img
@@ -20,7 +20,7 @@ export function FinalCall() {
           width="780"
           height="1500"
           loading="lazy"
-          alt="Owed on a phone: a work log open for review, with a flagged entry, the reason for the flag and a suggested rewrite."
+          alt="Tenths on a phone: a work log open for review, with a flagged entry, the reason for the flag and a suggested rewrite."
         />
       </div>
     </section>

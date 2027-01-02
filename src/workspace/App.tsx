@@ -42,7 +42,7 @@ export function App() {
   const item = NAV.find((n) => n.page === route.page);
 
   useEffect(() => {
-    document.title = `${item?.label ?? 'Not found'} | ${BRAND.name}`;
+    document.title = `${item?.label ?? 'Not found'} | ${BRAND.name} ${BRAND.place}`;
     if (firstRender.current) {
       firstRender.current = false;
       return;
@@ -94,7 +94,7 @@ export function App() {
           </p>
         )}
         {state.status === 'unavailable' && (
-          <Notice tone="error" title="This browser isn’t letting Owed save anything">
+          <Notice tone="error" title="This browser isn’t letting Tenths save anything">
             You can still use it, but your work will be gone when you close the tab. This usually means a private window, or a
             setting that blocks site data.
           </Notice>

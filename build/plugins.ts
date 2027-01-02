@@ -61,7 +61,7 @@ function contact(): string {
 export function policyPages(): Plugin {
   const parts: Record<string, () => string> = {
     header: () => `<a class="skip-link" href="#main">Skip to content</a>
-<header class="policy-header"><div class="policy-wrap"><a class="wordmark" href="../">${MARK}${BRAND.name}</a> <a class="btn btn-primary" href="../workspace/">Try ${BRAND.name}</a></div></header>`,
+<header class="policy-header"><div class="policy-wrap"><a class="wordmark" href="../">${MARK}${BRAND.name} <span>${BRAND.place}</span></a> <a class="btn btn-primary" href="../workspace/">Try ${BRAND.name}</a></div></header>`,
     footer: () => `<footer class="policy-footer"><div class="policy-wrap"><nav aria-label="Policies"><a href="../privacy/">Privacy</a> <a href="../terms/">Terms</a> <a href="../accessibility/">Accessibility</a> <a href="../licences.txt">Open source licences</a></nav><p>${esc(BRAND.independence)}</p></div></footer>`,
     contact,
     updated: () => `Last updated ${BUSINESS.policiesUpdated}`,
@@ -70,7 +70,7 @@ export function policyPages(): Plugin {
     name: 'policy-pages',
     transformIndexHtml: {
       order: 'pre',
-      handler: (html) => html.replace(/<!--owed:(\w+)-->/g, (whole, name: string) => parts[name]?.() ?? whole),
+      handler: (html) => html.replace(/<!--part:(\w+)-->/g, (whole, name: string) => parts[name]?.() ?? whole),
     },
   };
 }

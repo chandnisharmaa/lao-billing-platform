@@ -60,7 +60,7 @@ export function LogsPage({ route }: PageProps) {
     <>
       <PageHeader
         title="Review Work Log"
-        intro="Upload a log and Owed will check every entry against LAO’s rules. Your file isn’t changed, and it stays on this device."
+        intro="Upload a log and Tenths will check every entry against LAO’s rules. Your file isn’t changed, and it stays on this device."
       />
       {problem && (
         <Notice tone="error" title={problem.title}>

@@ -128,7 +128,7 @@ function CaseList() {
       />
       {state.cases.length === 0 ? (
         <EmptyState title="No cases yet">
-          <p>Once a case has its certificate dates, Owed can work out when its bills are due and check logs against it.</p>
+          <p>Once a case has its certificate dates, Tenths can work out when its bills are due and check logs against it.</p>
         </EmptyState>
       ) : (
         <>

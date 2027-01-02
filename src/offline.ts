@@ -1,4 +1,4 @@
-/** Lets Owed open without a connection after the first visit. The worker stores this site's own files only. */
+/** Lets Tenths open without a connection after the first visit. The worker stores this site's own files only. */
 export function registerOffline(path: string) {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
   window.addEventListener('load', () => {

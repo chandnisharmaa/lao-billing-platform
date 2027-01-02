@@ -33,7 +33,7 @@ export function RequestsPage({ route }: PageProps) {
     <>
       <PageHeader
         title="Additional Hours Requests"
-        intro="Answer some questions about the case and Owed puts your answers into a draft. Anything you skip is left as a yellow blank."
+        intro="Answer some questions about the case and Tenths puts your answers into a draft. Anything you skip is left as a yellow blank."
         actions={
           <button type="button" className="btn btn-primary" onClick={() => startRequest(null)}>
             Start a request

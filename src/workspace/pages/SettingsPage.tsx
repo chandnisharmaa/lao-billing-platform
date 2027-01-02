@@ -21,7 +21,7 @@ import { parseReminders } from './deadlines/DeadlineForm';
 export function SettingsPage(_: PageProps) {
   return (
     <>
-      <PageHeader title="Settings" intro="Back up or delete your work, change preferences, and see what Owed can’t do." />
+      <PageHeader title="Settings" intro="Back up or delete your work, change preferences, and see what Tenths can’t do." />
       <div className="settings">
         <Install />
         <StoredData />
@@ -40,11 +40,11 @@ function Install() {
   if (isInstalled()) return null;
   return (
     <section className="block" aria-labelledby="install">
-      <h2 id="install">Put Owed on your phone or computer</h2>
+      <h2 id="install">Put Tenths on your phone or computer</h2>
       <p className="fieldset-hint">It gets its own icon, opens like any other app, and works without a connection.</p>
       {install ? (
         <button type="button" className="btn btn-primary" onClick={() => void install()}>
-          Install Owed
+          Install Tenths
         </button>
       ) : (
         <ul className="steps">
@@ -141,7 +141,7 @@ function Backup() {
   const save = async () => {
     await store.settled();
     const files = withFiles ? await store.getAllFiles() : [];
-    download(writeBackup(store.getState(), files), `owed-backup-${today()}.json`, 'application/json');
+    download(writeBackup(store.getState(), files), `tenths-backup-${today()}.json`, 'application/json');
     store.record('Backup file made', href('settings'));
   };
   const open = async (file: File) => {
@@ -389,12 +389,12 @@ function Limits() {
       </ul>
       <h3>Checks and rules</h3>
       <ul>
-        <li>Owed looks for wording and adds up numbers, in English only. It will miss some problems and flag some entries that are fine.</li>
+        <li>Tenths looks for wording and adds up numbers, in English only. It will miss some problems and flag some entries that are fine.</li>
         <li>
           The built-in rules were checked against LAO’s documents on {formatDate(VERIFIED_ON)}. LAO can change them at any time. {BUILT_IN_RULES.filter((r) => r.status === 'needs-review').length} are marked for you to check, in{' '}
           <a href={href('rules')}>LAO Billing Rules</a>.
         </li>
-        <li>Reminders only show while Owed is open.</li>
+        <li>Reminders only show while Tenths is open.</li>
         <li>
           {BRAND.independence} {BRAND.notAdvice}
         </li>

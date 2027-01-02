@@ -47,7 +47,7 @@ export const previewLog: PreviewEntry[] = [
       level: 'conflict',
       short: 'Times missing',
       why: 'Anything that takes half an hour or longer needs a start and end time.',
-      suggestion: 'Add the start and end time from your own records. Owed won’t guess them for you.',
+      suggestion: 'Add the start and end time from your own records. Tenths won’t guess them for you.',
       reference: 'Legal Aid Services Rules, s. 63(1)(a)(iii)',
       href: LAO.rules,
       confidence: 'high',

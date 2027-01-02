@@ -7,10 +7,10 @@ export function AdditionalHours() {
         <div>
           <h2 data-reveal>Need more hours?</h2>
           <p>
-            LAO approves a set number of hours for each case. If you need more, you have to explain why. Owed asks you the
+            LAO approves a set number of hours for each case. If you need more, you have to explain why. Tenths asks you the
             questions and puts your answers into a draft.
           </p>
-          <p>Anything you skip stays blank. Owed never makes up an answer.</p>
+          <p>Anything you skip stays blank. Tenths never makes up an answer.</p>
         </div>
         <figure data-reveal>
           <div className="page">

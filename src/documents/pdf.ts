@@ -78,7 +78,7 @@ export function assemble(pages: PdfLine[][]): ExtractedDocument {
   if (textLength.reduce((a, b) => a + b, 0) < 15 * pages.length)
     throw new DocumentError(
       'This PDF is a scan',
-      'It holds pictures of pages, and Owed can only read text. Export the log from your billing software as PDF, Word, CSV or Excel, or run text recognition (OCR) in your PDF software first and check the result.',
+      'It holds pictures of pages, and Tenths can only read text. Export the log from your billing software as PDF, Word, CSV or Excel, or run text recognition (OCR) in your PDF software first and check the result.',
     );
   const warnings: string[] = [];
   if (empty.length)

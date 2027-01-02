@@ -16,7 +16,7 @@ export function DraftTab({ request, change }: { request: HoursRequest; change: C
   if (!request.sections.length)
     return (
       <EmptyState title="No draft yet">
-        <p>Owed builds the draft from your answers. You can write it now and fill in the blanks later.</p>
+        <p>Tenths builds the draft from your answers. You can write it now and fill in the blanks later.</p>
         <p>
           <button type="button" className="btn btn-primary" onClick={() => change(generateDraft(request))}>
             Write the draft
@@ -220,7 +220,7 @@ function Approval({ request, change }: { request: HoursRequest; change: Change }
           >
             Record it as sent to LAO
           </button>
-          <span className="sub">Owed doesn’t send anything. You submit it yourself through Legal Aid Online.</span>
+          <span className="sub">Tenths doesn’t send anything. You submit it yourself through Legal Aid Online.</span>
         </p>
       )}
       {request.answers.route === 'discretion' && (

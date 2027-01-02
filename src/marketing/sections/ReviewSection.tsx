@@ -16,8 +16,8 @@ export function ReviewSection() {
     <section className="review" id="review">
       <div className="wrap">
         <div className="review-head">
-          <h2 data-reveal>Owed shows you what to fix</h2>
-          <p>Upload your log as a PDF, Word, Excel or CSV file. Owed checks every line against LAO’s rules. You decide what changes.</p>
+          <h2 data-reveal>Tenths shows you what to fix</h2>
+          <p>Upload your log as a PDF, Word, Excel or CSV file. Tenths checks every line against LAO’s rules. You decide what changes.</p>
         </div>
 
         <figure className="preview" data-reveal>
@@ -46,7 +46,7 @@ export function ReviewSection() {
               <ExternalLink href={flag.href}>{flag.reference}</ExternalLink>
             </p>
           </div>
-          <figcaption className="quiet">Made-up example. Pick an entry to see what Owed says.</figcaption>
+          <figcaption className="quiet">Made-up example. Pick an entry to see what Tenths says.</figcaption>
         </figure>
       </div>
     </section>

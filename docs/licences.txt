@@ -1,4 +1,4 @@
-Owed is built with the open source software and typefaces below.
+Tenths is built with the open source software and typefaces below.
 
 
 react 19.3.1 (MIT)

@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { Wordmark } from '../components/Wordmark';
 import { BRAND } from '../config/brand';
-import { TryOwed } from './TryOwed';
+import { TryButton } from './TryButton';
 import { useReveal } from './useReveal';
 import { AdditionalHours } from './sections/AdditionalHours';
 import { DeadlinesSection } from './sections/DeadlinesSection';
@@ -25,7 +25,7 @@ export function MarketingPage() {
           <nav aria-label="Main">
             <a href="#review" className="site-nav-link">How it works</a>
             <a href="#privacy" className="site-nav-link">Privacy</a>
-            <TryOwed />
+            <TryButton />
           </nav>
         </div>
       </header>

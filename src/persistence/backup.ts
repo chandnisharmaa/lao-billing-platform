@@ -20,9 +20,9 @@ import type { AppState } from './store';
  * untrusted: every field is checked for type, unknown fields are dropped, and a record that
  * does not make sense is skipped and counted.
  */
-export const FORMAT = 'owed-backup';
-/** Backups made before the product was renamed still restore. */
-const EARLIER_FORMATS = ['tenths-backup'];
+export const FORMAT = 'tenths-backup';
+/** Backups made while the product was called Owed still restore. */
+const EARLIER_FORMATS = ['owed-backup'];
 export const VERSION = 1;
 
 export interface BackupData {
@@ -281,10 +281,10 @@ export function readBackup(json: string): RestoreResult {
   try {
     raw = JSON.parse(json);
   } catch {
-    throw new BackupError('This file isn’t an Owed backup.');
+    throw new BackupError('This file isn’t a Tenths backup.');
   }
-  if (!isRecord(raw) || ![FORMAT, ...EARLIER_FORMATS].includes(String(raw.format))) throw new BackupError('This file isn’t an Owed backup.');
-  if (typeof raw.version !== 'number' || raw.version > VERSION) throw new BackupError('This backup was made by a newer version of Owed. Reload the page and try again.');
+  if (!isRecord(raw) || ![FORMAT, ...EARLIER_FORMATS].includes(String(raw.format))) throw new BackupError('This file isn’t a Tenths backup.');
+  if (typeof raw.version !== 'number' || raw.version > VERSION) throw new BackupError('This backup was made by a newer version of Tenths. Reload the page and try again.');
   let skipped = 0;
   const each = <T>(v: unknown, read: (r: Raw) => T | null): T[] =>
     list(v).flatMap((item) => {

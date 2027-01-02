@@ -100,7 +100,7 @@ export function ImportStep({ file, caseId, onCancel }: { file: LoadedFile; caseI
               <input type="checkbox" checked={options.repeatDates} onChange={(e) => set({ repeatDates: e.target.checked })} />
               <span>
                 {plural(reading.blankDates, 'row')} left the date blank. Use the date from the row above.
-                <span className="sub">Leave this off if the date is really missing. Owed will flag those entries.</span>
+                <span className="sub">Leave this off if the date is really missing. Tenths will flag those entries.</span>
               </span>
             </label>
           )}
@@ -241,7 +241,7 @@ export function ImportStep({ file, caseId, onCancel }: { file: LoadedFile; caseI
         <h2>Save the log</h2>
         <div className="field-grid">
           <Field label="Log name">{(p) => <input {...p} type="text" value={name} onChange={(e) => setName(e.target.value)} />}</Field>
-          <Field label="Case" hint="Link a case and Owed can also check certificate dates and hours.">
+          <Field label="Case" hint="Link a case and Tenths can also check certificate dates and hours.">
             {(p) => (
               <select {...p} value={linkedCase} onChange={(e) => setLinkedCase(e.target.value)}>
                 <option value="">Not linked</option>

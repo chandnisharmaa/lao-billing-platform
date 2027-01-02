@@ -108,7 +108,7 @@ export function DeadlinesPage(_: PageProps) {
     <>
       <PageHeader
         title="Billing Deadlines"
-        intro="Owed works out LAO’s dates from each certificate. You can add your own dates too."
+        intro="Tenths works out LAO’s dates from each certificate. You can add your own dates too."
         actions={
           <>
             <button type="button" className="btn btn-primary" onClick={() => setAdding('manual')}>
@@ -292,7 +292,7 @@ export function DeadlinesPage(_: PageProps) {
       <section className="block">
         <h2>Get reminders on your phone</h2>
         <p className="fieldset-hint">
-          Owed can only remind you while it’s open. To get an alert any time, download this file and open it in your calendar. It contains your case references and deadline
+          Tenths can only remind you while it’s open. To get an alert any time, download this file and open it in your calendar. It contains your case references and deadline
           names, so they’ll go wherever your calendar syncs.
         </p>
         <button

@@ -11,7 +11,7 @@ import { chromium } from '@playwright/test';
 import { preview } from 'vite';
 
 const out = fileURLToPath(new URL('../public/shots/', import.meta.url));
-const work = mkdtempSync(join(tmpdir(), 'owed-shots-'));
+const work = mkdtempSync(join(tmpdir(), 'tenths-shots-'));
 const server = await preview({ preview: { port: 4199, host: '127.0.0.1' } });
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 390, height: 750 }, deviceScaleFactor: 2, serviceWorkers: 'block' });

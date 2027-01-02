@@ -1,9 +1,11 @@
 /*
- * Keeps a copy of this site's own files so Owed opens without a connection. It never sees your
+ * Keeps a copy of this site's own files so Tenths opens without a connection. It never sees your
  * work, which lives in the browser's database and not in these files, and it never contacts
  * another site.
  */
-const PREFIX = 'owed-site-';
+const PREFIX = 'tenths-site-';
+/** Names used by earlier versions. Their copies are cleared away too. */
+const EARLIER = ['owed-site-'];
 const CACHE = `${PREFIX}__VERSION__`;
 const FILES = ['__FILES__'];
 
@@ -14,7 +16,7 @@ self.addEventListener('install', (event) => {
 // A new version waits until every open tab of the old one is closed, so no page loses its files mid-use.
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((names) => Promise.all(names.filter((name) => name.startsWith(PREFIX) && name !== CACHE).map((name) => caches.delete(name)))),
+    caches.keys().then((names) => Promise.all(names.filter((name) => [PREFIX, ...EARLIER].some((p) => name.startsWith(p)) && name !== CACHE).map((name) => caches.delete(name)))),
   );
 });
 

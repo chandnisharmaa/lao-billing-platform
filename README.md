@@ -1,4 +1,4 @@
-# Owed
+# Tenths Ontario
 
 Helps Ontario family lawyers check their Legal Aid Ontario (LAO) billing before they send it.
 
@@ -6,7 +6,7 @@ It checks work logs against published LAO rules before an account is submitted, 
 requests for additional hours, and tracks each certificate's deadlines. Everything runs in the
 browser. There is no server, account or tracking.
 
-Owed is independent. Legal Aid Ontario did not make it, does not run it and has not endorsed it. It
+Tenths is independent. Legal Aid Ontario did not make it, does not run it and has not endorsed it. It
 does not give legal advice, send anything to LAO, or decide what LAO will pay.
 
 ## Run it
@@ -54,7 +54,7 @@ public once Pages is on, even if the repository is private.
 
 ### Put it on a phone
 
-Owed can be added to a home screen and opens without a connection after the first visit. In Safari
+Tenths can be added to a home screen and opens without a connection after the first visit. In Safari
 on an iPhone, choose **Share**, then **Add to Home Screen**. In Chrome on Android, open the menu and
 choose **Add to Home screen**. It is not in the App Store.
 
@@ -71,7 +71,7 @@ npm run build && node scripts/make-shots.mjs
 ### Policies and contact details
 
 The privacy policy, terms and accessibility pages are plain HTML in `privacy/`, `terms/` and
-`accessibility/`. Who runs Owed and how to reach them come from `BUSINESS` in `src/config/brand.ts`.
+`accessibility/`. Who runs Tenths and how to reach them come from `BUSINESS` in `src/config/brand.ts`.
 The business name and address still need to be filled in. [notes/BEFORE_LAUNCH.md](notes/BEFORE_LAUNCH.md) lists what is
 left to do before promoting the site, with questions for a lawyer.
 
@@ -109,7 +109,7 @@ proxy, set `NODE_USE_ENV_PROXY=1` first.
 | Cases | Keep certificate details, hours, and linked logs, requests and deadlines |
 | Billing Deadlines | Calculate LAO dates for each certificate, add your own, get reminders |
 | LAO Billing Rules | Search 101 rules with sources, and edit, add, turn off or re-verify them |
-| Settings | Install the app, back up, restore, delete, set preferences, and read Owed's limits |
+| Settings | Install the app, back up, restore, delete, set preferences, and read Tenths' limits |
 
 ### How flags are classed
 
@@ -184,6 +184,6 @@ Instrument Sans and Source Serif 4.
 | `tests` | Unit tests, browser tests, and documents made by other software |
 
 The product name is set in `src/config/brand.ts`, the HTML files and `public/manifest.webmanifest`.
-The browser database keeps its first name, `tenths-workspace`, so that saved work is not lost.
+Never rename the browser database, `tenths-workspace`: saved work would disappear from view.
 [notes/PLAN.md](notes/PLAN.md) explains the design, and [notes/STAGES.md](notes/STAGES.md) records
 what each stage delivered.

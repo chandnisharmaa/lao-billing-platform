@@ -76,7 +76,7 @@ export function LogPage({ log, route }: { log: WorkLog; route: Route }) {
         <>
           {!log.caseId && (
             <Notice title="No case linked">
-              Link this log to a case and Owed can also check certificate dates, billing deadlines, travel and hours.
+              Link this log to a case and Tenths can also check certificate dates, billing deadlines, travel and hours.
             </Notice>
           )}
           <ReviewTab log={log} review={review} change={change} />

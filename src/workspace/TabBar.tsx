@@ -55,7 +55,7 @@ export function TabBar({ page }: { page: string }) {
               </li>
             ))}
             <li>
-              <a href="../">Owed website</a>
+              <a href="../">Tenths website</a>
             </li>
           </ul>
         )}

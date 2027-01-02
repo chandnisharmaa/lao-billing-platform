@@ -21,7 +21,7 @@ test('the policies answer what small sites get asked about', async ({ page }) =>
     await page.goto(path);
     const body = await page.locator('body').innerText();
     // Every shared part was filled in when the site was built.
-    expect(await page.content()).not.toContain('owed:');
+    expect(await page.content()).not.toContain('<!--part:');
     return body;
   };
   const privacy = await text('/privacy/');
@@ -54,7 +54,7 @@ test('every picture has a description', async ({ page }) => {
 
 test('can be installed, and opens saved work without a connection', async ({ page, context, request }) => {
   const manifest = await (await request.get('/manifest.webmanifest')).json();
-  expect(manifest).toMatchObject({ name: 'Owed', display: 'standalone', start_url: './workspace/' });
+  expect(manifest).toMatchObject({ name: 'Tenths Ontario', short_name: 'Tenths', display: 'standalone', start_url: './workspace/' });
   for (const icon of manifest.icons) expect((await request.get(`/${icon.src}`)).ok(), icon.src).toBe(true);
 
   await loadDemo(page);

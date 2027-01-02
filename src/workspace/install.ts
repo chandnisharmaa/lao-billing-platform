@@ -39,7 +39,7 @@ export function useInstallPrompt(): (() => Promise<void>) | null {
   };
 }
 
-/** True when Owed was opened from its own icon and not in a browser tab. */
+/** True when Tenths was opened from its own icon and not in a browser tab. */
 export function isInstalled(): boolean {
   return window.matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
 }

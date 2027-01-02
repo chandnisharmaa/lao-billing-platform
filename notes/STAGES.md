@@ -164,3 +164,11 @@ Built ahead of log review because every check cites it.
   could be taken for a page header and dropped; descriptions in two-line listings went to the next
   entry; damaged PDFs and huge files crashed; conference calls counted as court; long logs were slow.
 - **Not tested:** dockets actually sent to LAO, Safari and real phones, and screen readers.
+
+## Stage 14: Tenths Ontario
+
+- **Implemented:** the product is called Tenths again, with "Ontario" beside it in the logo, page
+  titles and installed app. Earlier stages keep the name Owed, which it had at the time.
+- **Works:** saved work and backups made under either name still open, and copies of the site kept
+  for offline use under the old name are cleared away.
+- **Open:** a lawyers' time tracker called Tenths already exists. See `BEFORE_LAUNCH.md`.

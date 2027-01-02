@@ -134,6 +134,13 @@ button:disabled {
   display: block;
 }
 
+.wordmark span {
+  margin-left: -0.2rem;
+  color: var(--ink-2);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
 /* Buttons */
 .btn {
   display: inline-flex;

@@ -1,6 +1,6 @@
 {
-  "name": "Owed",
-  "short_name": "Owed",
+  "name": "Tenths Ontario",
+  "short_name": "Tenths",
   "description": "Check your legal aid billing before you send it.",
   "id": "./",
   "start_url": "./workspace/",

@@ -9,10 +9,10 @@ test('tells the story in order and leads to the workspace', async ({ page }) => 
   expect(headings).toHaveLength(6);
   await expect(page.locator('main > section')).toHaveCount(7);
   // The same button in the header, beside the headline and at the end.
-  const tries = page.getByRole('link', { name: 'Try Owed' });
+  const tries = page.getByRole('link', { name: 'Try Tenths' });
   await expect(tries).toHaveCount(3);
-  await expect(page.locator('.site-header').getByRole('link', { name: 'Try Owed' })).toBeVisible();
-  await page.locator('.hero').getByRole('link', { name: 'Try Owed' }).click();
+  await expect(page.locator('.site-header').getByRole('link', { name: 'Try Tenths' })).toBeVisible();
+  await page.locator('.hero').getByRole('link', { name: 'Try Tenths' }).click();
   await expect(page).toHaveURL(/\/workspace\//);
   await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
   expect(errors).toEqual([]);
@@ -117,7 +117,7 @@ for (const width of [320, 390, 768, 1024, 1440, 1920])
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
     expect(await overflow(page)).toBe(0);
-    await expect(page.locator('.hero').getByRole('link', { name: 'Try Owed' })).toBeInViewport();
+    await expect(page.locator('.hero').getByRole('link', { name: 'Try Tenths' })).toBeInViewport();
   });
 
 test('keeps to plain claims', async ({ page }) => {

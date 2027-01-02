@@ -34,7 +34,7 @@ for (const [width, height] of [[1360, 900], [390, 844]] as const)
     for (const [path, heading] of PAGES) {
       await page.goto(workspace(path));
       await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
-      await expect(page).toHaveTitle(`${heading} | Owed`);
+      await expect(page).toHaveTitle(`${heading} | Tenths Ontario`);
       await check(path);
     }
     await page.goto(workspace('cases'));
@@ -140,7 +140,7 @@ test('says so when the browser refuses to store anything, and still works', asyn
     Object.defineProperty(window, 'indexedDB', { value: { open: () => { throw new Error('blocked'); } } });
   });
   await page.goto(workspace());
-  await expect(page.getByRole('alert')).toContainText('isn’t letting Owed save anything');
+  await expect(page.getByRole('alert')).toContainText('isn’t letting Tenths save anything');
   await page.getByRole('button', { name: 'Load demonstration data' }).click();
   await expect(page.getByRole('region', { name: 'Work logs' })).toContainText('Demonstration log');
 });
