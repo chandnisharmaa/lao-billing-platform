@@ -42,6 +42,8 @@ export function detailPrompt(description: string): string {
 }
 
 export function isVague(description: string): boolean {
+  // Preparation and court in one entry has a flag of its own, which asks for the same detail.
+  if (mixesPreparationAndCourt(description)) return false;
   if (isCourtAttendance(description) || isVoicemail(description) || isTravel(description)) return false;
   return namedByLao(description) || specificWords(description).length === 0;
 }
@@ -86,7 +88,7 @@ export const DESCRIPTION_CHECKS: Check[] = [
       entries.flatMap((e): Flag[] => {
         const hours = e.current.hours ?? 0;
         const text = e.current.description;
-        if (!readable(e) || hours < 1 || isVague(text) || isCourtAttendance(text) || isTravel(text) || isOtherAttendance(text) || /^wait/.test(fold(text))) return [];
+        if (!readable(e) || hours < 1 || isVague(text) || mixesPreparationAndCourt(text) || isCourtAttendance(text) || isTravel(text) || isOtherAttendance(text) || /^wait/.test(fold(text))) return [];
         const needed = hours < 2 ? 2 : hours < 3 ? 3 : hours < 5 ? 5 : 7;
         const quantity = /\b\d+\s*(pages?|pp|volumes?|boxes|exhibits|documents|statements|e-?mails|hours of)\b/.test(fold(text)) ? 2 : 0;
         const detail = new Set(specificWords(text)).size + quantity;

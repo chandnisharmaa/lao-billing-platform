@@ -1,5 +1,9 @@
 import type { ExtractedDocument, GridRow } from './types';
 
+/** Far more rows than a log of 5,000 entries needs, and few enough to handle without freezing. */
+export const MAX_ROWS = 50_000;
+export const TOO_MANY_ROWS = 'Only the first 50,000 rows of this file were read.';
+
 export function decodeText(bytes: Uint8Array): string {
   if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder('utf-16le').decode(bytes);
   if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder('utf-16be').decode(bytes);
@@ -66,8 +70,8 @@ export function sniffDelimiter(text: string): string {
 export function extractCsv(bytes: Uint8Array): ExtractedDocument {
   const text = decodeText(bytes).replace(/^\uFEFF/, '');
   const parsed = parseDelimited(text, sniffDelimiter(text));
-  const rows: GridRow[] = parsed.map((cells, i) => ({ cells: cells.map(cleanCell), number: i + 1 }));
-  return { kind: 'csv', grids: [{ label: 'File', rows }], lines: [], warnings: [] };
+  const rows: GridRow[] = parsed.slice(0, MAX_ROWS).map((cells, i) => ({ cells: cells.map(cleanCell), number: i + 1 }));
+  return { kind: 'csv', grids: [{ label: 'File', rows }], lines: [], warnings: parsed.length > MAX_ROWS ? [TOO_MANY_ROWS] : [] };
 }
 
 const LIGATURES: Record<string, string> = { '\ufb00': 'ff', '\ufb01': 'fi', '\ufb02': 'fl', '\ufb03': 'ffi', '\ufb04': 'ffl', '\ufb05': 'st', '\ufb06': 'st' };

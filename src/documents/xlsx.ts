@@ -1,4 +1,4 @@
-import { cleanCell } from './csv';
+import { MAX_ROWS, TOO_MANY_ROWS, cleanCell } from './csv';
 import type { ExtractedDocument, Grid, GridRow } from './types';
 import { DocumentError } from './types';
 import { attr, childrenNamed, descendants, parseXml, readZip } from './zip';
@@ -37,6 +37,9 @@ export function formatSerial(serial: number, style: NumberStyle, base1904: boole
   const date = `${day.getUTCFullYear()}-${pad(day.getUTCMonth() + 1)}-${pad(day.getUTCDate())}`;
   return style === 'datetime' && minutes > 0 ? `${date} ${clock}` : date;
 }
+
+/** XFD, the last column Excel has. */
+const LAST_COLUMN = 16_383;
 
 export function columnIndex(reference: string): number {
   const letters = /^[A-Z]+/i.exec(reference)?.[0].toUpperCase() ?? 'A';
@@ -98,11 +101,16 @@ export function extractXlsx(bytes: Uint8Array): ExtractedDocument {
     const doc = parseXml(xml);
     const table = new Map<number, string[]>();
     for (const row of descendants(doc, 'row')) {
+      if (table.size >= MAX_ROWS) {
+        warnings.push(TOO_MANY_ROWS);
+        break;
+      }
       const cells: string[] = [];
       let next = 0;
       for (const c of childrenNamed(row, 'c')) {
         const reference = attr(c, 'r');
         const col = reference ? columnIndex(reference) : next;
+        if (col > LAST_COLUMN) continue;
         next = col + 1;
         while (cells.length < col) cells.push('');
         cells[col] = cleanCell(cellValue(c, shared, styles, base1904));
@@ -116,7 +124,7 @@ export function extractXlsx(bytes: Uint8Array): ExtractedDocument {
       const col = columnIndex(from);
       const [r1, r2] = [from, to].map((ref) => Number(/\d+$/.exec(ref)?.[0]));
       const value = table.get(r1!)?.[col] ?? '';
-      for (let r = r1! + 1; r <= r2!; r += 1) {
+      for (let r = r1! + 1; r <= Math.min(r2!, r1! + MAX_ROWS); r += 1) {
         const cells = table.get(r);
         if (cells) {
           while (cells.length <= col) cells.push('');

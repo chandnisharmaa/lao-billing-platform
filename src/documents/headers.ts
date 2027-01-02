@@ -39,7 +39,7 @@ const HEADERS: [ColumnRole | 'time', RegExp][] = [
     /^(working |billing |responsible )?(lawyer|lwyr|solicitor|counsel|timekeeper|time keeper|tkpr|tmkpr|atty|initials?|by|who|staff|person|provider|performed by|done by|user|fee ?earner|lawyer\/clerk|service provider|attorney|professional|name)( ?(#|no|no\.|number|name|id|initials?))?$/,
   ],
   ['amount', /^(amount|amt|fees?|value|total|billed amount|cost|charge|extended|total fees?|amount billed|rev amt|to ?bill amt)( ?\(?(\$|cad)\)?)?$|^billable \(\$\)$/],
-  ['ignore', /^(rate( \(\$\))?|hourly rate|phase( desc)?|position|firm|bill ?#|invoice( ?#)?|inv ?#|objections?|code|task code|activity code|type|category|matter|file|file no|file number|client|item|no|#|entry|entry no|hst|tax|notes?|remarks|comments?|status|billable)$/],
+  ['ignore', /^(rate( \(\$\))?|hourly rate|phase( desc)?|position|firm|bill ?#|invoice( ?#)?|inv ?#|objections?|code|task code|activity code|type|category|matter|file|file no|file number|client|item|no|#|entry|entry ?#|entry no|hst|tax|notes?|remarks|comments?|status|billable)$/],
 ];
 
 export function normalizeHeader(text: string): string {
@@ -67,7 +67,7 @@ const share = (values: string[], test: (v: string) => boolean) =>
 
 /** Guesses each column's meaning from its header, then from its contents. */
 export function inferRoles(header: string[] | null, rows: string[][]): ColumnRole[] {
-  const width = Math.max(header?.length ?? 0, ...rows.map((r) => r.length), 0);
+  const width = rows.reduce((n, r) => Math.max(n, r.length), header?.length ?? 0);
   const column = (i: number) => rows.map((r) => r[i] ?? '').filter(Boolean);
   const roles: (ColumnRole | null)[] = Array.from({ length: width }, () => null);
   const taken = new Set<ColumnRole>();

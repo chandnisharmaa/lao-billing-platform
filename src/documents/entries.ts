@@ -141,6 +141,8 @@ export function readDocument(doc: ExtractedDocument, plans: TablePlan[], options
 }
 
 /** PCLaw prints "Lawyer: 53 1.00 Hrs X 290.00" in front of every explanation. It repeats other columns. */
+/** PCLaw prints a lawyer as "53 53 - MATTHEW EXAMPLE". */
+const REPEATED_CODE = /^(\d+) \1 ?- ?/;
 const BILLING_PREFIX = /^Lawyer: \d+ [\d.]+ Hrs X [\d.,]+\s*/i;
 
 function applyDate(fields: EntryFields, text: string, options: ReadingOptions, reading: Reading) {
@@ -170,6 +172,7 @@ function readTable(plan: TablePlan, tableIndex: number, options: ReadingOptions,
   const header = plan.headerRow === null ? null : plan.grid.rows[plan.headerRow]!.cells.join('|').toLowerCase();
   let lastDate = '';
   let previous: DraftEntry | null = null;
+  let lastRow = -1;
 
   plan.grid.rows.forEach((row, i) => {
     if (plan.headerRow !== null && i <= plan.headerRow) return;
@@ -193,7 +196,10 @@ function readTable(plan: TablePlan, tableIndex: number, options: ReadingOptions,
       const first = row.cells.find(Boolean) ?? '';
       if (!isDateCell(dateText) && (TOTAL_ROW.test(first) || TOTAL_ROW.test(description))) return setAside('Looks like a total');
       if (!/\d/.test(dateText) && !hasTime && amount === null) {
-        if (plan.grid.wraps && previous && description && !dateText) {
+        // Only straight after its entry. Words further on belong to something else.
+        const next = lastRow === i - 1 && (row.page ?? 0) - (previous?.page ?? 0) <= 1;
+        if (plan.grid.wraps && previous && next && description && !dateText) {
+          lastRow = i;
           previous.fields.description = `${previous.fields.description} ${description}`.trim();
           previous.text += ` ${joined}`;
           return undefined;
@@ -220,12 +226,13 @@ function readTable(plan: TablePlan, tableIndex: number, options: ReadingOptions,
       hoursText,
       start: range.start,
       end: range.end,
-      timekeeper: at(row, 'timekeeper'),
+      timekeeper: at(row, 'timekeeper').replace(REPEATED_CODE, ''),
       amount,
       kind: !hasTime && amount !== null ? 'disbursement' : 'service',
     } satisfies Partial<EntryFields>);
     if (range.assumedAfternoon) reading.assumedAfternoon += 1;
     previous = { fields, row: row.number, ...(row.page ? { page: row.page } : {}), text: joined };
+    lastRow = i;
     reading.entries.push(previous);
     return undefined;
   });
@@ -239,19 +246,27 @@ const TRAILING_DURATION = /[\s([–—-]+(\d+\s*(?:hrs?|hours?|h)\s*(?:and\s*)?\
 const CLOCK = String.raw`\d{1,2}(?:[:h]\d{2})?\s*(?:[ap]\.?\s?m\.?)?`;
 const RANGE = new RegExp(String.raw`[([]?\s*(\d{1,2}[:h]\d{2}\s*(?:[ap]\.?\s?m\.?)?|\d{1,2}\s*[ap]\.?\s?m\.?)\s*(?:-|–|—|to|until|\s)\s*(${CLOCK})\s*[)\]]?`, 'i');
 
+/** Matches a pattern against the end of a line only, so that no line can be long enough to stall it. */
+function atEnd(pattern: RegExp, text: string): RegExpExecArray | null {
+  const from = Math.max(0, text.length - 60);
+  const match = pattern.exec(text.slice(from));
+  if (match) match.index += from;
+  return match;
+}
+
 /** One docket line with no table: date first, then the work, then times and hours. */
 export function readLine(rest: string): Pick<EntryFields, 'description' | 'hours' | 'hoursText' | 'start' | 'end' | 'timekeeper' | 'amount'> & { assumed: boolean } {
   let text = rest.replace(/\t/g, '  ').trim();
   let amount: number | null = null;
-  const money = TRAILING_AMOUNT.exec(text);
+  const money = atEnd(TRAILING_AMOUNT, text);
   // "1.40" on its own is hours. A second number before it makes it a dollar amount.
-  if (money && (money[0].includes('$') || TRAILING_HOURS.test(text.slice(0, money.index)))) {
+  if (money && (money[0].includes('$') || atEnd(TRAILING_HOURS, text.slice(0, money.index)))) {
     amount = parseAmount(money[0]);
     text = text.slice(0, money.index).trim();
   }
   let hoursText = '';
-  const duration = TRAILING_DURATION.exec(text);
-  const hours = duration ?? TRAILING_HOURS.exec(text);
+  const duration = atEnd(TRAILING_DURATION, text);
+  const hours = duration ?? atEnd(TRAILING_HOURS, text);
   if (hours && (duration || hours[2] || hours[1]!.includes('.') || RANGE.test(text.slice(0, hours.index)))) {
     hoursText = duration ? duration[1]! : `${hours[1]}${hours[2] ? ` ${hours[2]}` : ''}`;
     text = text.slice(0, hours.index).trim();

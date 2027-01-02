@@ -196,7 +196,8 @@ export interface HoursReading {
   form: 'decimal' | 'clock' | 'minutes' | 'none';
 }
 
-const round4 = (n: number) => Math.round(n * 10_000) / 10_000;
+/** Null for a run of digits too long to be a number of hours. */
+const round4 = (n: number) => (n < 1e6 ? Math.round(n * 10_000) / 10_000 : null);
 
 export function parseHours(input: string): HoursReading {
   const text = input.trim().toLowerCase().replace(/\u00a0/g, ' ');

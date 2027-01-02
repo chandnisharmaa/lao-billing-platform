@@ -23,7 +23,7 @@ const STOP = new Set(
 const GENERIC = new Set(
   (
     'review reviewed reviewing draft drafted drafting prepare prepared preparing preparation prep call calls called calling telephone telephoned phone phoned tel tc t/c email emails emailed e-mail e-mails letter letters correspondence corresponded meet meeting met meetings research researched researching work worked working attend attended attending attendance discuss discussed discussion discussions conference confer consult consulted follow follow-up followup revise revised revising revisions read reading write writing wrote send sent sending receive received reply replied respond response report reporting reported update updated updating finalize finalized edit edited editing organize ' +
-    'file files document documents documentation docs doc client clients client\'s counsel opposing other side party parties lawyer court matter matters misc miscellaneous various general materials material case legal law issue issues thing things stuff trial notes note item items task tasks services service message messages text texts etc admin administrative fax faxed dictate dictated dictating speak spoke speaking'
+    'file files document documents documentation docs doc client clients client\'s counsel opposing other side party parties lawyer court matter matters misc miscellaneous various general materials material case legal law issue issues thing things stuff trial notes note item items task tasks services service message messages text texts etc admin administrative fax faxed dictate dictated dictating speak spoke speaking oc opp tcw tcf tct msg msgs cl ct corr'
   ).split(' '),
 );
 
@@ -42,11 +42,13 @@ export function namedByLao(text: string): boolean {
 
 const LEADING_OTHER = /^(prep|draft|review|revis|research|schedul|telephone|phone|call|tel\b|t\/c|e-?mail|letter|meet|discuss|report|organi|compil|serv|fil(e|ing)\b|confirm|book|read|correspond|travel|driv|wait|updat|finali|instruct|copy|photocop)/;
 const COURT_WORD = String.raw`(court|motion|conference|hearing|trial|tbst|to be spoken to|first appearance|assignment court|dro|pre-?trial)`;
-const ATTENDS = new RegExp(String.raw`\b(attend|appear)(ed|ing|ance|s)?\b[^.;]*\b${COURT_WORD}\b|\bcourt (attendance|appearance)\b|\b(at|in) court\b`);
+/** A conference held by phone or video with a client or counsel is a meeting, not an appearance. */
+const NOT_COURT = /\b(tele|tel |telephone |phone |video |zoom )-?conf(erence)?s?( calls?)?\b(?! (before|with (justice|the (court|judge))))|\bconf(erence)? calls?\b/g;
+const ATTENDS = new RegExp(String.raw`\b(attend|appear)(ed|ing|ance|s)?\b(?:(?!\b(?:calls?|meetings?|mediation)\b)[^.;])*\b${COURT_WORD}\b|\bcourt (attendance|appearance)\b|\b(at|in) court\b`);
 const COURT_LEAD = new RegExp(String.raw`^(case conference|settlement conference|trial management conference|motion|trial|hearing|court|tbst|first appearance)\b(?! (brief|materials?|record|book|prep|preparation|confirmation|documents?|notice|form|date|scheduling|fees?))`);
 
 export function isCourtAttendance(text: string): boolean {
-  const t = fold(text);
+  const t = fold(text).replace(NOT_COURT, 'call');
   if (/\b(preparatory|telephone|tel|phone)\b.*\bconference with (client|counsel)\b/.test(t)) return false;
   if (/^(attend|attended|attending) (to|on|upon)\b/.test(t)) return false;
   if (LEADING_OTHER.test(t)) return false;
@@ -54,11 +56,11 @@ export function isCourtAttendance(text: string): boolean {
 }
 
 /** Mentions attending court anywhere, whatever the entry opens with. */
-export const mentionsAttendance = (text: string) => ATTENDS.test(fold(text));
+export const mentionsAttendance = (text: string) => ATTENDS.test(fold(text).replace(NOT_COURT, 'call'));
 
 /** Preparation and an appearance recorded in one entry. */
 export function mixesPreparationAndCourt(text: string): boolean {
-  const t = fold(text);
+  const t = fold(text).replace(NOT_COURT, 'call');
   if (/\bprep(are|aration|ared|aring)? (for|to) (and )?attend(ance)?\b(?! (at|on)\b)/.test(t) && !/\band attend/.test(t)) return false;
   const attends = ATTENDS.test(t) || isCourtAttendance(text);
   // "Status review" is a kind of hearing, not a review of something.
@@ -70,7 +72,8 @@ const NATURE =
   /\b(motions?|case conference|settlement conference|trial management|pre-?trial|trial|adjourn\w*|first appearance|temporary care|care and custody|status review|summary judgment|to be spoken to|tbst|assignment court|default hearing|focused hearing|openness|dro|conference|trial audit|scheduling|costs|contempt|refraining|uncontested|examination|questioning)\b/;
 
 export function namesCourtNature(text: string): boolean {
-  return NATURE.test(fold(text));
+  // "Hearing re disclosure dispute" says what it was about, in the lawyer's own words.
+  return NATURE.test(fold(text)) || (/\b(hearing|court|appearance|attendance) (re|regarding|on|for|about)\b/.test(fold(text)) && specificWords(text.replace(/^.*?\b(re|regarding|on|for|about)\b/i, '')).length > 0);
 }
 
 export function isTrialAttendance(text: string): boolean {
@@ -110,7 +113,7 @@ export function correspondenceCount(text: string): number | null {
 }
 
 export function isVoicemail(text: string): boolean {
-  return /\bvoice ?-?mails?\b|\bl?vm\b|\bleft (a |detailed |another )?(voice )?message\b|\bno answer\b|\bunanswered\b/.test(fold(text));
+  return /\bvoice ?-?mails?\b|\bl?vm\b|\bleft (a |detailed |another )?(voice )?(message|msg)\b|\bno answer\b|\b(did not|didn't) answer\b|\bunanswered\b|\bline (was )?busy\b|\bbusy signal\b/.test(fold(text));
 }
 
 /** True when the entry also describes a live conversation or other work. */
@@ -121,7 +124,7 @@ export function voicemailWithOtherWork(text: string): boolean {
 }
 
 export const NAMED_ADMIN = /\b(typ(?:ing|ed)(?! of)|fax(?:ing|ed)|photocop\w*|collat\w*|bind(?:ing)?|bound|(?:schedul\w*|book\w*|arrang\w*) (?:an? |the |client |new )*(?:appointments?|meetings?|interviews?)|appointment scheduling)\b/;
-export const SIMILAR_ADMIN = /\b(scann(?:ing|ed)|print(?:ing|ed)|mail(?:ing|ed) out|open(?:ing|ed)? (?:the |a |new )*file\b|clos(?:e|ing|ed) (?:the )?file\b|sav(?:e|ing|ed) (?:documents|emails|files) to|diari[sz]\w*|filing of papers)\b/;
+export const SIMILAR_ADMIN = /\b(scann(?:ing|ed)|scan (?:and|documents?|disclosure|materials?|file)\b|print(?:ing|ed)|mail(?:ing|ed) out|open(?:ing|ed)? (?:the |a |new )*file\b|clos(?:e|ing|ed) (?:the )?file\b|sav(?:e|ing|ed) (?:documents|emails|files) to|diari[sz]\w*|filing of papers)\b/;
 
 const ACTION_PATTERNS: [string, RegExp][] = [
   ['draft', /\b(draft\w*|prepar\w*|writ(e|ing)|wrote|revis\w*|finali[sz]\w*|edit(ed|ing)?|updat(e|ed|ing))\b/],

@@ -1,5 +1,5 @@
 import type { DocumentKind } from '../domain/types';
-import { decodeText, extractCsv } from './csv';
+import { MAX_ROWS, decodeText, extractCsv } from './csv';
 import { extractDocx } from './docx';
 import { DocumentError, type ExtractedDocument } from './types';
 import { extractXlsx } from './xlsx';
@@ -46,10 +46,10 @@ export async function extractDocument(bytes: Uint8Array, name: string): Promise<
     default: {
       const doc = extractCsv(bytes);
       // A plain text file with no columns is read line by line, like a Word document.
-      const columns = Math.max(0, ...doc.grids[0]!.rows.map((r) => r.cells.filter(Boolean).length));
+      const columns = doc.grids[0]!.rows.reduce((n, r) => Math.max(n, r.cells.filter(Boolean).length), 0);
       const isProse = /\.txt$/i.test(name) && doc.grids[0]!.rows.filter((r) => r.cells.length === doc.grids[0]!.rows[0]?.cells.length).length < doc.grids[0]!.rows.length * 0.8;
       if (columns > 1 && !isProse) return doc;
-      const lines = decodeText(bytes).split(/\r?\n/).map((text, i) => ({ text: text.trim(), number: i + 1 })).filter((l) => l.text);
+      const lines = decodeText(bytes).split(/\r?\n/, MAX_ROWS).map((text, i) => ({ text: text.trim(), number: i + 1 })).filter((l) => l.text);
       return { ...doc, grids: [], lines };
     }
   }

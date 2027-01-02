@@ -20,7 +20,11 @@ export interface PdfLine {
   y: number;
   size: number;
   items: PdfItem[];
+  /** Looks like part of a page header or footer. */
+  running?: boolean;
 }
+
+const DAMAGED = ['This PDF could not be opened', 'It may be damaged or incomplete. Open it in a PDF reader, save a new copy, and upload that.'] as const;
 
 /** pdf.js is large, so it is loaded only when a PDF is opened. */
 export async function loadPdf(bytes: Uint8Array): Promise<PDFDocumentProxy> {
@@ -35,7 +39,7 @@ export async function loadPdf(bytes: Uint8Array): Promise<PDFDocumentProxy> {
     const name = error instanceof Error ? error.name : '';
     if (name === 'PasswordException')
       throw new DocumentError('This PDF is password-protected', 'Save a copy without the password, then upload that copy.');
-    throw new DocumentError('This PDF could not be opened', 'It may be damaged or incomplete. Open it in a PDF reader, save a new copy, and upload that.');
+    throw new DocumentError(...DAMAGED);
   }
 }
 
@@ -60,6 +64,9 @@ export async function extractPdf(bytes: Uint8Array): Promise<ExtractedDocument> 
       page.cleanup();
     }
     return assemble(pages);
+  } catch (error) {
+    // pdf.js opens a damaged file and only fails on reaching the damage.
+    throw error instanceof DocumentError ? error : new DocumentError(...DAMAGED);
   } finally {
     await pdf.loadingTask.destroy();
   }
@@ -78,10 +85,10 @@ export function assemble(pages: PdfLine[][]): ExtractedDocument {
     warnings.push(
       `${empty.length === 1 ? 'Page' : 'Pages'} ${empty.join(', ')} ${empty.length === 1 ? 'has' : 'have'} no readable text and may be scanned. Anything on ${empty.length === 1 ? 'it' : 'them'} is missing below.`,
     );
-  const cleaned = dropRunningHeads(pages.map(dropPageNumbers));
+  const cleaned = markRunningHeads(pages.map(dropPageNumbers));
   const { grids, outside } = rebuildTables(cleaned);
   const textOf = (line: PdfLine, i: number): TextLine => ({ text: joinItems(line.items), page: line.page, number: i + 1 });
-  return { kind: 'pdf', grids, lines: cleaned.flat().map(textOf), outside: outside.filter((l) => holdsDate(l) && l.items.length > 1).map(textOf), warnings, pageCount: pages.length };
+  return { kind: 'pdf', grids, lines: cleaned.flat().filter((l) => !l.running).map(textOf), outside: outside.filter((l) => holdsDate(l) && l.items.length > 1).map(textOf), warnings, pageCount: pages.length };
 }
 
 export function toLines(items: PdfItem[], page: number): PdfLine[] {
@@ -136,11 +143,11 @@ function dropPageNumbers(lines: PdfLine[]): PdfLine[] {
 const EDGE = 6;
 
 /**
- * Drops page headers and footers: lines at the very top or bottom of a page that come back at the
- * same height on another page. A dated line with anything beside the date is never dropped,
+ * Marks page headers and footers: lines at the very top or bottom of a page that come back at the
+ * same height on another page. A dated line with anything beside the date is never one,
  * because two pages can hold the same kind of entry in the same place.
  */
-function dropRunningHeads(pages: PdfLine[][]): PdfLine[][] {
+function markRunningHeads(pages: PdfLine[][]): PdfLine[][] {
   if (pages.length < 2) return pages;
   const seen = new Map<string, number>();
   const textOf = new Map<PdfLine, string>(pages.flat().map((l) => [l, joinItems(l.items)]));
@@ -172,7 +179,7 @@ function dropRunningHeads(pages: PdfLine[][]): PdfLine[][] {
     const close = (i: number) => lines[i]!.y - lines[i - 1]!.y <= Math.max(lines[i]!.size, lines[i - 1]!.size) * 2;
     while (top > 0 && top < bottom && close(top)) top -= 1;
     while (bottom < lines.length && bottom > top && close(bottom)) bottom += 1;
-    return lines.slice(top, bottom);
+    return lines.map((line, i) => (i >= top && i < bottom ? line : { ...line, running: true }));
   });
 }
 
@@ -386,6 +393,10 @@ export function rebuildTables(pages: PdfLine[][]): { grids: Grid[]; outside: Pdf
     lines.forEach((line, at) => {
       if (used.has(line)) return;
       const current = sections.at(-1);
+      if (line.running) {
+        current?.pages.at(-1)!.push(line);
+        return;
+      }
       const plain = readHeading(line);
       // In a heading of several lines, the one that names the most columns leads the rest.
       const next = plain && lines[at + 1] && lines[at + 1]!.y - line.y < line.size * 1.7 ? readHeading(lines[at + 1]!) : null;
@@ -449,12 +460,24 @@ function hasEntries(section: Section): boolean {
 function buildTable({ heading, pages, fresh }: Section, outside: PdfLine[]): BuiltTable | null {
   const { roles } = heading;
   const dateAt = roles.indexOf('date');
+  const wordsAt = roles.indexOf('description');
   const labels = heading.cells.map((c) => cleanCell(c.text));
   const split = pages.map((lines) => lines.map((line) => ({ ...line, items: splitAcrossColumns(line.items, heading.cells, roles) })));
   const columns = fitColumns(heading.cells, split.flat());
+  // The words of a sentence stay together, even where the next column's space begins.
+  const placed = (line: PdfLine): number[] => {
+    const at: number[] = [];
+    line.items.forEach((item, n) => {
+      const i = columnFor(item, columns);
+      const before = line.items[n - 1];
+      const runsOn = before && at[n - 1] === wordsAt && i !== wordsAt && item.x - before.right < item.size * 0.75 && item.right < heading.cells[i]!.x && !plausible(roles[i]!, item.text);
+      at.push(runsOn ? wordsAt : i);
+    });
+    return at;
+  };
   const cellsOf = (line: PdfLine) => {
     const cells = columns.map(() => [] as PdfItem[]);
-    line.items.forEach((item) => cells[columnFor(item, columns)]!.push(item));
+    placed(line).forEach((i, n) => cells[i]!.push(line.items[n]!));
     // An entry number beside the date is not part of it.
     const date = cells[dateAt]?.length ? cells[dateAt]!.find((i) => isDateCell(i.text)) : undefined;
     if (date && !isDateCell(joinItems(cells[dateAt]!))) cells[dateAt] = [date];
@@ -464,6 +487,7 @@ function buildTable({ heading, pages, fresh }: Section, outside: PdfLine[]): Bui
   // A heading may itself wrap: "Description" on one line, "of Services" on the next.
   const secondLine = split.find((lines) => lines.length)?.[0];
   let headerTail: string | null = null;
+  let secondRoles: (ColumnRole | 'time' | null)[] = [];
   if (secondLine) {
     const cells = cellsOf(secondLine);
     const extended = cells.map((c, i) => (c ? headerRole(`${labels[i]} ${c}`) : null));
@@ -473,11 +497,11 @@ function buildTable({ heading, pages, fresh }: Section, outside: PdfLine[]): Bui
     } else if (cells.filter(Boolean).length > 1 && cells.every((c) => !c || headerRole(c) !== null)) {
       // Each entry takes two lines, and the second has headings of its own.
       headerTail = cells.join('|').toLowerCase();
+      secondRoles = cells.map((c) => (c ? headerRole(c) : null));
     }
   }
 
   const hoursAt = roles.indexOf('hours');
-  const wordsAt = roles.indexOf('description');
   const isAnchor = (cells: string[]) =>
     (dateAt >= 0 ? isDateCell(cells[dateAt]!) : cells.some(isDateCell)) || (hoursAt >= 0 && isHoursCell(cells[hoursAt]!));
 
@@ -490,9 +514,9 @@ function buildTable({ heading, pages, fresh }: Section, outside: PdfLine[]): Bui
       if (n === 0 && headerTail !== null && cells.join('|').toLowerCase() === headerTail) return;
       // A total stands alone, so the lines around it are grouped without it.
       if (cells.some((c) => TOTAL_ROW.test(c)) && !cells.some(isDateCell)) {
-        bodies.push(body, [{ line, cells, anchor: true }]);
+        bodies.push(body, [{ line, cells, anchor: true, left: null }]);
         body = [];
-      } else body.push({ line, cells, anchor: isAnchor(cells) });
+      } else body.push({ line, cells, anchor: isAnchor(cells), left: line.items.find((item) => columnFor(item, columns) === wordsAt)?.x ?? null });
     });
     bodies.push(body);
     const first = bodies.slice(-3).flat().find((b) => b.line === lines[0] || b.line === lines[1]);
@@ -504,13 +528,18 @@ function buildTable({ heading, pages, fresh }: Section, outside: PdfLine[]): Bui
   const alwaysDated = anchors.filter(dated).length >= Math.max(3, anchors.length * 0.6);
   const firstPage = split.find((l) => l.length)?.[0]?.page;
   const pagesWithDates = new Set(bodies.flat().filter(dated).map((b) => b.line.page));
+  // Wrapped lines of a description share a left edge. Other text that happens to lie in the column doesn't.
+  const edges = leftEdges(bodies.flat().filter((b) => !b.line.running));
+  // Two pages can open with the same last words of an entry. Those sit exactly where descriptions do.
+  const continuing = (b: BodyLine) => wordsAt >= 0 && b.cells.every((c, i) => (i === wordsAt) === (c !== '')) && edges.some((x) => Math.abs(x - b.left!) < 1);
   const kept = bodies
+    .map((body) => body.filter((b) => !b.line.running || continuing(b)))
     .map((body, i) => {
       const isTotal = (b: BodyLine[] | undefined) => b?.length === 1 && b[0]!.cells.some((c) => TOTAL_ROW.test(c));
       const afterTotal = bodies.slice(0, i).some((b) => isTotal(b) && b[0]!.line.page === body[0]?.line.page);
       const laterPage = body.length > 0 && body[0]!.line.page !== firstPage && !pagesWithDates.has(body[0]!.line.page);
       const foreign = alwaysDated && !isTotal(body) && (afterTotal || laterPage) && body.some((b) => b.anchor) && !body.some(dated);
-      if (!foreign) return trimBody(body, wordsAt, outside);
+      if (!foreign) return trimBody(body, wordsAt, outside, opening.has(body[0]!), edges);
       outside.push(...body.map((b) => b.line));
       return [];
     })
@@ -526,7 +555,8 @@ function buildTable({ heading, pages, fresh }: Section, outside: PdfLine[]): Bui
   }
   const rows = blocks.map((block) => ({
     cells: columns.map((_, i) => {
-      const parts = block.map((b) => b.cells[i]!);
+      // "Type" printed under "Working Lawyer" is not part of the lawyer's name.
+      const parts = block.filter((b) => b.anchor || i === wordsAt || secondRoles[i] !== 'ignore').map((b) => b.cells[i]!);
       const joined = joinWrapped(parts);
       // Reference numbers and remarks are sometimes printed under a date or a figure.
       const fits = (text: string) => plausible(roles[i]!, text);
@@ -540,23 +570,35 @@ function buildTable({ heading, pages, fresh }: Section, outside: PdfLine[]): Bui
   return rows.length ? { labels, page: heading.line.page, rows } : null;
 }
 
+/** The left edges that descriptions keep to, from the lines that lie between two entries. */
+function leftEdges(lines: BodyLine[]): number[] {
+  const counts = new Map<number, number>();
+  const note = (b: BodyLine, weight: number) => b.left !== null && counts.set(Math.round(b.left), (counts.get(Math.round(b.left)) ?? 0) + weight);
+  lines.forEach((b, i) => (b.anchor ? note(b, 1) : i > 0 && lines.slice(i, i + 12).some((l) => l.anchor && l.line.page === b.line.page) && note(b, 1)));
+  const most = Math.max(0, ...counts.values());
+  return [...counts].filter(([, n]) => n >= Math.max(1, most * 0.1)).map(([x]) => x);
+}
+
 /**
  * Cuts away what follows the last entry on a page, such as a fee summary or the next letter. The
  * rest of a long description is kept: it sits in the description column, close under its entry.
  */
-function trimBody(body: BodyLine[], wordsAt: number, outside: PdfLine[]): BodyLine[] {
+function trimBody(body: BodyLine[], wordsAt: number, outside: PdfLine[], opening: boolean, edges: number[]): BodyLine[] {
+  const aligned = (b: BodyLine) => b.left === null || edges.length === 0 || edges.some((x) => Math.abs(x - b.left!) < b.line.size * 0.6);
   const last = body.map((b) => b.anchor).lastIndexOf(true);
   const continues = (b: BodyLine) => wordsAt >= 0 && b.cells[wordsAt] !== '' && b.cells.every((c, i) => i === wordsAt || !c);
   if (last < 0) {
-    if (body.length <= 8 && body.every(continues)) return body;
-    outside.push(...body.map((b) => b.line));
-    return [];
+    const until = body.findIndex((b) => !continues(b) || !aligned(b) || headingCells(b.line).filter((c) => headerRole(c.text) !== null).length > 1);
+    const kept = body.slice(0, Math.min(until < 0 ? body.length : until, 12));
+    outside.push(...body.slice(kept.length).map((b) => b.line));
+    return kept;
   }
   // What is left of a stacked heading holds no words of an entry.
-  const from = wordsAt < 0 ? 0 : body.findIndex((b) => b.anchor || b.cells[wordsAt] !== '');
+  // Nor does a client's name printed across the columns before the first entry.
+  const from = wordsAt < 0 ? 0 : body.findIndex((b) => b.anchor || (opening ? continues(b) : b.cells[wordsAt] !== '' && aligned(b)));
   let end = last + 1;
   const close = (i: number) => body[i]!.line.y - body[i - 1]!.line.y <= Math.max(body[i]!.line.size, body[i - 1]!.line.size) * 2.2;
-  while (end < body.length && close(end) && (wordsAt < 0 || body[end]!.cells[wordsAt] !== '')) end += 1;
+  while (end < body.length && close(end) && (wordsAt < 0 || (body[end]!.cells[wordsAt] !== '' && aligned(body[end]!)))) end += 1;
   outside.push(...body.slice(0, from).map((b) => b.line), ...body.slice(end).map((b) => b.line));
   return body.slice(from, end);
 }
@@ -729,6 +771,8 @@ interface BodyLine {
   cells: string[];
   /** Carries its row's date or hours. */
   anchor: boolean;
+  /** Where its words begin in the description column. */
+  left: number | null;
 }
 
 /**

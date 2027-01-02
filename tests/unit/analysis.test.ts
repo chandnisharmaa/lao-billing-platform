@@ -316,3 +316,32 @@ describe('what may be called confirmed', () => {
     expect(new Set(CHECKS.map((c) => c.id)).size).toBe(CHECKS.length);
   });
 });
+
+describe('wording found in real dockets', () => {
+  const wording = (description: string, hours = 0.4) => ids({ description, hours, start: '09:00', end: `${String(9 + Math.floor(hours)).padStart(2, '0')}:${String(Math.round((hours % 1) * 60)).padStart(2, '0')}` });
+
+  it.each(['Attend conference call with OC re draft order', 'Prepare for and attend teleconference with client re plan of care', 'Prepared for and attended Zoom conference with client re relocation'])('a call is not a court appearance: %s', (text) => {
+    expect(wording(text)).not.toContain('mixed-court');
+    expect(wording(text)).not.toContain('court-nature');
+  });
+
+  it('a hearing says what it was about when the lawyer does', () => {
+    expect(wording('Attend hearing re disclosure dispute with CAS')).not.toContain('court-nature');
+    expect(wording('Attend hearing')).toContain('court-nature');
+  });
+
+  it.each(['Left msg w/ client', 'Called OC; line busy', 'Called client, did not answer'])('no conversation took place: %s', (text) => {
+    expect(wording(text, 0.1)).toContain('voicemail');
+  });
+
+  it('asks once, not twice, when preparation and court share an entry', () => {
+    const found = wording('Prepare for and attend case conference', 1.4);
+    expect(found).toContain('mixed-court');
+    expect(found).not.toContain('vague');
+  });
+
+  it('knows common short forms', () => {
+    expect(wording('T/c OC', 0.2)).toContain('vague');
+    expect(wording('T/c OC re arrears', 0.2)).toEqual([]);
+  });
+});
